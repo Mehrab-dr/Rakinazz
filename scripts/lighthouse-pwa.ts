@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const previewUrl = "http://127.0.0.1:4173/rakinaz/";
+const previewUrl = "http://127.0.0.1:4173/Rakinazz/";
 const reportPath = join(rootDirectory, ".lighthouseci", "pwa-report.json");
 const viteCliPath = join(rootDirectory, "node_modules", "vite", "bin", "vite.js");
 const lighthouseCliPath = join(
@@ -60,8 +60,8 @@ async function verifyOfflineServiceWorker() {
         active: activeRegistration?.active !== null && activeRegistration?.active !== undefined,
       };
     });
-    if (!registration.active || !registration.scope?.endsWith("/rakinaz/")) {
-      throw new Error("The service worker is not active for the /rakinaz/ scope.");
+    if (!registration.active || !registration.scope?.endsWith("/Rakinazz/")) {
+      throw new Error("The service worker is not active for the /Rakinazz/ scope.");
     }
 
     await page.setOfflineMode(true);

@@ -2,21 +2,23 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
+const basePath = "/Rakinazz/";
+
 export default defineConfig({
-  base: "/rakinaz/",
+  base: basePath,
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
         globPatterns: ["**/*"],
-        navigateFallback: "/rakinaz/index.html",
+        navigateFallback: `${basePath}index.html`,
       },
       manifest: {
         name: "RakinaZ — Clinical Calculators",
         short_name: "RakinaZ",
-        start_url: "/rakinaz/",
-        scope: "/rakinaz/",
+        start_url: basePath,
+        scope: basePath,
         display: "standalone",
         theme_color: "#ffffff",
         background_color: "#ffffff",
