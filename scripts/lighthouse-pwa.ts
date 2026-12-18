@@ -33,10 +33,7 @@ function getAuditScore(report: unknown, auditId: string): number {
 }
 
 async function verifyOfflineServiceWorker() {
-  const chromeFlags =
-    typeof process.getuid === "function" && process.getuid() === 0
-      ? ["--no-sandbox", "--disable-dev-shm-usage"]
-      : [];
+  const chromeFlags = ["--no-sandbox", "--disable-dev-shm-usage"];
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome",
     headless: true,
@@ -113,10 +110,9 @@ async function runLighthousePwaCheck() {
 
   try {
     await waitForPreview(preview);
-    const chromeFlags =
-      typeof process.getuid === "function" && process.getuid() === 0
-        ? ["--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu"]
-        : [];
+    const chromeFlags = [
+      "--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu",
+    ];
     const lighthouse = spawnSync(
       process.execPath,
       [
