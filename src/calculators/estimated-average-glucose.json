@@ -1,0 +1,34 @@
+{
+  "id": "estimated-average-glucose",
+  "name": "Estimated average glucose from HbA1c",
+  "category": "Diabetes",
+  "inputs": [
+    {
+      "kind": "quantity",
+      "id": "hba1c",
+      "label": "HbA1c",
+      "quantity": "hba1c",
+      "units": ["mmol/mol", "%"],
+      "plausibilityBounds": null
+    }
+  ],
+  "methodVersion": "1.0",
+  "safetyWarnings": [
+    "This is an estimate derived from HbA1c, not a measured glucose result."
+  ],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "Translating the A1C assay into estimated average glucose values",
+      "url": "https://doi.org/10.2337/dc08-0545",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-18"
+  },
+  "testFiles": ["src/calculators/estimated-average-glucose.test.ts"],
+  "disabledReason": "Disabled pending source verification."
+}
