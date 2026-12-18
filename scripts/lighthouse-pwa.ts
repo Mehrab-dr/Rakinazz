@@ -115,7 +115,7 @@ async function runLighthousePwaCheck() {
     await waitForPreview(preview);
     const chromeFlags =
       typeof process.getuid === "function" && process.getuid() === 0
-        ? ["--chrome-flags=--no-sandbox --disable-dev-shm-usage"]
+        ? ["--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu"]
         : [];
     const lighthouse = spawnSync(
       process.execPath,
