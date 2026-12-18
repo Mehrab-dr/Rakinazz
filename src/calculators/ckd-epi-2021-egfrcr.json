@@ -1,0 +1,52 @@
+{
+  "id": "ckd-epi-2021-egfrcr",
+  "name": "CKD-EPI 2021 eGFRcr",
+  "category": "Kidney",
+  "inputs": [
+    {
+      "kind": "quantity",
+      "id": "creatinine",
+      "label": "Serum creatinine",
+      "quantity": "creatinine",
+      "units": ["umol/L", "mg/dL"],
+      "plausibilityBounds": null
+    },
+    {
+      "kind": "quantity",
+      "id": "age",
+      "label": "Age",
+      "quantity": "age",
+      "units": ["year"],
+      "plausibilityBounds": null
+    },
+    {
+      "kind": "choice",
+      "id": "sex",
+      "label": "Sex used by the equation",
+      "options": [
+        { "value": "female", "label": "Female" },
+        { "value": "male", "label": "Male" }
+      ]
+    }
+  ],
+  "methodVersion": "2021",
+  "safetyWarnings": [
+    "For adults only; eGFR is an estimate and is not a diagnosis.",
+    "The equation requires an explicit sex coefficient selection."
+  ],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "New Creatinine- and Cystatin C–Based Equations to Estimate GFR without Race",
+      "url": "https://doi.org/10.1056/NEJMoa2102953",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-18"
+  },
+  "testFiles": ["src/calculators/ckd-epi-2021-egfrcr.test.ts"],
+  "disabledReason": "Disabled pending source verification."
+}

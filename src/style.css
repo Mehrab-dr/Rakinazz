@@ -1,0 +1,172 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #17212b;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  color: #ffffff;
+  background: #17212b;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.app-header,
+.app-content {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.app-header {
+  padding-bottom: 0.5rem;
+}
+
+.app-header h1,
+.app-header p {
+  margin: 0;
+}
+
+.primary-navigation {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.75rem 1.5rem;
+  border-block: 1px solid #d5dce2;
+}
+
+button,
+input,
+select {
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+button {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #607080;
+  border-radius: 0.35rem;
+  color: #17212b;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #185abc;
+  outline-offset: 2px;
+}
+
+.calculator-list,
+.information-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calculator-card,
+.information-list article,
+.calculator-input {
+  padding: 1rem;
+  border: 1px solid #d5dce2;
+  border-radius: 0.5rem;
+}
+
+.calculator-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.calculator-card h3,
+.calculator-card p {
+  margin-top: 0;
+}
+
+.calculator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.unavailable,
+.input-warning {
+  color: #8a2c0d;
+  font-weight: 600;
+}
+
+.calculator-screen {
+  max-width: 48rem;
+}
+
+.back-button {
+  margin-bottom: 1rem;
+}
+
+.safety-warnings {
+  padding: 1rem 1rem 1rem 2.5rem;
+  border-left: 0.25rem solid #a34a00;
+  background: #fff8ed;
+}
+
+.calculator-input {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.calculator-input legend {
+  padding-inline: 0.35rem;
+  font-weight: 700;
+}
+
+.calculator-input input,
+.calculator-input select {
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+}
+
+.canonical-echo,
+.plausibility-bound,
+.calculator-notice {
+  color: #435261;
+}
+
+.input-error {
+  color: #a00000;
+}
+
+.information-list article {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .calculator-card {
+    flex-direction: column;
+  }
+}

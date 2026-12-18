@@ -1,0 +1,43 @@
+{
+  "id": "adult-bmi",
+  "name": "Body mass index (adult)",
+  "category": "Body measurements",
+  "inputs": [
+    {
+      "kind": "quantity",
+      "id": "weight",
+      "label": "Weight",
+      "quantity": "weight",
+      "units": ["kg", "lb"],
+      "plausibilityBounds": null
+    },
+    {
+      "kind": "quantity",
+      "id": "height",
+      "label": "Height",
+      "quantity": "height",
+      "units": ["m", "cm", "in"],
+      "plausibilityBounds": null
+    }
+  ],
+  "methodVersion": "1.0",
+  "safetyWarnings": [
+    "For adults only; this value is not a diagnosis.",
+    "BMI does not distinguish fat mass from lean mass."
+  ],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "WHO: Obesity and overweight",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-18"
+  },
+  "testFiles": ["src/calculators/adult-bmi.test.ts"],
+  "disabledReason": "Disabled pending source verification."
+}

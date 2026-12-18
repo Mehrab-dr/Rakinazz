@@ -1,0 +1,50 @@
+[
+  {
+    "calculatorId": "adult-bmi",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled pending source verification."
+  },
+  {
+    "calculatorId": "estimated-average-glucose",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled pending source verification."
+  },
+  {
+    "calculatorId": "ckd-epi-2021-egfrcr",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled pending source verification."
+  },
+  {
+    "calculatorId": "winters-formula",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled until a calculator definition, verified sources, and tests are present."
+  },
+  {
+    "calculatorId": "albumin-corrected-calcium",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled until a calculator definition, verified sources, and tests are present."
+  },
+  {
+    "calculatorId": "cockcroft-gault-adult",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-18",
+    "status": "disabled",
+    "statusReason": "Disabled until an adult-only calculator definition, verified sources, and tests are present."
+  }
+]
