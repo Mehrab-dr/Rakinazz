@@ -49,6 +49,32 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                       </p>
                     </div>
                   ))}
+              {calculator.id === "ckd-epi-2021-egfrcr" &&
+                clinicalSources
+                  .filter((source) => source.id === "ckd-epi-2021")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Citation: {source.citation}</p>
+                      <p>Supporting: {source.supporting}</p>
+                      <p>Retrieved: {source.retrievedAt}</p>
+                      <p>Verification: {source.verificationStatus}</p>
+                    </div>
+                  ))}
+              {calculator.id === "estimated-average-glucose" &&
+                clinicalSources
+                  .filter((source) => source.id === "adag-eag")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Citation: {source.citation}</p>
+                      <p>Supporting: {source.supporting}</p>
+                      <p>Retrieved: {source.retrievedAt}</p>
+                      <p>Verification: {source.verificationStatus}</p>
+                      <p>
+                        The formula comes from the ADAG study and describes the
+                        relationship between HbA1c and average glucose.
+                      </p>
+                    </div>
+                  ))}
             </article>
           ))}
         </div>

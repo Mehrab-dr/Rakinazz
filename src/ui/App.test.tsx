@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
 import { InformationScreen } from "./InformationScreen";
+import { calculatorDefinitions } from "../registry/calculatorCatalog";
 
 describe("App", () => {
   it("renders navigation and does not claim offline readiness before confirmation", () => {
@@ -15,8 +16,21 @@ describe("App", () => {
     expect(markup).toContain("Information");
     expect(markup).toContain("Body mass index (adult)");
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
-    expect(markup).toContain("Unavailable:");
+    expect(markup).not.toContain("Unavailable:");
     expect(markup).not.toContain("Ready for offline use");
+  });
+
+  it("enables only BMI, CKD-EPI 2021 eGFRcr, and eAG", () => {
+    expect(
+      calculatorDefinitions
+        .filter((calculator) => calculator.status === "enabled")
+        .map((calculator) => calculator.id)
+        .sort(),
+    ).toEqual([
+      "adult-bmi",
+      "ckd-epi-2021-egfrcr",
+      "estimated-average-glucose",
+    ]);
   });
 
   it("renders the WHO source details only in the Information screen", () => {
@@ -59,5 +73,28 @@ describe("App", () => {
     expect(bmiMarkup).toContain("WHO, Nutrition for a healthy life");
     expect(bmiMarkup).toContain("2026-12-19");
     expect(bmiMarkup).toContain("23.0");
+  });
+
+  it("renders the complete CKD-EPI and ADAG source details only in Information", () => {
+    const markup = renderToStaticMarkup(
+      createElement(InformationScreen, {
+        calculators: calculatorDefinitions.filter((calculator) =>
+          ["ckd-epi-2021-egfrcr", "estimated-average-glucose"].includes(
+            calculator.id,
+          ),
+        ),
+      }),
+    );
+
+    expect(markup).toContain(
+      "New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race",
+    );
+    expect(markup).toContain("National Kidney Foundation, CKD-EPI Creatinine Equation (2021).");
+    expect(markup).toContain("Nathan DM, Kuenen J, Borg R, Zheng H");
+    expect(markup).toContain("American Diabetes Association, eAG/A1C Conversion Calculator.");
+    expect(markup).toContain("2026-12-20");
+    expect(markup).toContain(
+      "The formula comes from the ADAG study and describes the relationship between HbA1c and average glucose.",
+    );
   });
 });

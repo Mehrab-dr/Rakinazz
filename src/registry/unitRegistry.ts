@@ -88,6 +88,18 @@ export const unitRegistry = {
       },
     },
   },
+  hba1cPercent: {
+    label: "HbA1c",
+    canonicalUnit: "%",
+    units: {
+      "%": {
+        symbol: "%",
+        toCanonicalFactor: "1",
+        toCanonicalOffset: "0",
+        displayPrecision: 1,
+      },
+    },
+  },
   age: {
     label: "Age",
     canonicalUnit: "year",
