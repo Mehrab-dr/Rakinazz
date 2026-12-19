@@ -1,0 +1,98 @@
+name: Auto-merge branches
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch != 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Create or locate pull request
+        id: pull-request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$HEAD_BRANCH" --jq '.object.sha')"
+          if [[ "$current_sha" != "$SOURCE_SHA" ]]; then
+            echo "Ignoring stale CI run for $SOURCE_SHA; $HEAD_BRANCH now points to $current_sha."
+            exit 0
+          fi
+
+          head_ref="$GITHUB_REPOSITORY_OWNER:$HEAD_BRANCH"
+          pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$head_ref" --base main --state open --json number --jq '.[0].number // empty')"
+
+          if [[ -z "$pr_number" ]]; then
+            merged_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$head_ref" --base main --state merged --json number --jq '.[0].number // empty')"
+            if [[ -n "$merged_pr" ]]; then
+              echo "Pull request #$merged_pr already merged."
+              exit 0
+            fi
+
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --head "$head_ref" \
+              --base main \
+              --title "Merge $HEAD_BRANCH into main" \
+              --body "Automatically created after CI passed for commit $SOURCE_SHA."
+            pr_number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$head_ref" --base main --state open --json number --jq '.[0].number // empty')"
+          fi
+
+          if [[ -z "$pr_number" ]]; then
+            echo "::error::Could not find or create a pull request for $HEAD_BRANCH."
+            exit 1
+          fi
+
+          if [[ "$(gh pr view "$pr_number" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" == "true" ]]; then
+            gh pr ready "$pr_number" --repo "$GITHUB_REPOSITORY"
+          fi
+
+          echo "number=$pr_number" >> "$GITHUB_OUTPUT"
+
+      - name: Enable auto-merge
+        if: steps.pull-request.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pull-request.outputs.number }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --squash
+
+      - name: Wait for merge and deploy main
+        if: steps.pull-request.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pull-request.outputs.number }}
+        run: |
+          merged=false
+          for attempt in {1..60}; do
+            state="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,mergedAt --jq 'if .mergedAt != null then "merged" elif .state == "CLOSED" then "closed" else "open" end')"
+            if [[ "$state" == "merged" ]]; then
+              merged=true
+              break
+            fi
+            if [[ "$state" == "closed" ]]; then
+              echo "::error::Pull request #$PR_NUMBER was closed without merging."
+              exit 1
+            fi
+            sleep 15
+          done
+
+          if [[ "$merged" != "true" ]]; then
+            echo "::error::Pull request #$PR_NUMBER did not merge before the timeout."
+            exit 1
+          fi
+
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
