@@ -11,7 +11,9 @@ import {
   type QuantityType,
 } from "../registry/unitRegistry";
 import {
+  adultBmiHeightFromFeetAndInches,
   calculateAdultBmi,
+  calculateAdultBmiFromFeetAndInches,
   formatAdultBmiDisplay,
   parseAdultBmiInput,
   type AdultBmiResult,
@@ -29,11 +31,15 @@ function CanonicalInputEcho({
   value,
   unit,
   bmiMode,
+  additionalValue,
+  additionalUnit,
 }: {
   input: QuantityCalculatorInputDefinition;
   value: string;
   unit: string;
   bmiMode: boolean;
+  additionalValue: string;
+  additionalUnit: string;
 }) {
   if (value.length === 0) {
     return <p className="canonical-echo">Enter a value to see its canonical input.</p>;
@@ -44,15 +50,39 @@ function CanonicalInputEcho({
   if (unit.length === 0) {
     return <p className="canonical-echo">Select a unit to see its canonical input.</p>;
   }
-
-  let canonical: CanonicalQuantity<QuantityType>;
-  try {
-    canonical = normalizeQuantity(input.quantity, value, unit);
-  } catch (error) {
-    if (error instanceof TypeError) {
-      return <p className="input-error" role="alert">{error.message}</p>;
+  if (bmiMode && input.quantity === "height" && unit === "ft") {
+    if (additionalUnit.length === 0) {
+      return <p className="canonical-echo">Select the inches unit to see the canonical input.</p>;
     }
-    throw error;
+    if (additionalUnit !== "in") {
+      return <p className="input-error" role="alert">Select inches for the additional height.</p>;
+    }
+  }
+
+  let canonical: CanonicalQuantity<QuantityType> | undefined;
+  let conversionError = "";
+  try {
+    if (bmiMode && input.quantity === "height" && unit === "ft") {
+      canonical = {
+        type: "height",
+        unit: "m",
+        value: adultBmiHeightFromFeetAndInches(value, additionalValue),
+      };
+    } else {
+      canonical = normalizeQuantity(input.quantity, value, unit);
+    }
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) {
+      conversionError = error.message;
+    } else {
+      throw error;
+    }
+  }
+  if (conversionError.length > 0) {
+    return <p className="input-error" role="alert">{conversionError}</p>;
+  }
+  if (canonical === undefined) {
+    throw new Error("Canonical input could not be calculated.");
   }
   const lowerBound = input.plausibilityBounds?.minimum;
   const upperBound = input.plausibilityBounds?.maximum;
@@ -83,11 +113,14 @@ function CanonicalInputEcho({
 }
 
 export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) {
+  const bmiMode = calculator.id === "adult-bmi";
   const [values, setValues] = useState<Record<string, string>>({});
-  const [units, setUnits] = useState<Record<string, string>>({});
+  const [units, setUnits] = useState<Record<string, string>>(
+    (): Record<string, string> =>
+    bmiMode ? { weight: "kg", height: "cm" } : {},
+  );
   const [result, setResult] = useState<AdultBmiResult>();
   const [calculationError, setCalculationError] = useState("");
-  const bmiMode = calculator.id === "adult-bmi";
 
   function updateValue(id: string, value: string) {
     setValues((previous) => ({ ...previous, [id]: value }));
@@ -96,7 +129,14 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   }
 
   function updateUnit(id: string, unit: string) {
-    setUnits((previous) => ({ ...previous, [id]: unit }));
+    setUnits((previous) =>
+      id === "height"
+        ? { ...previous, [id]: unit, heightInches: "" }
+        : { ...previous, [id]: unit },
+    );
+    if (id === "height") {
+      setValues((previous) => ({ ...previous, heightInches: "" }));
+    }
     setResult(undefined);
     setCalculationError("");
   }
@@ -107,29 +147,49 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       return;
     }
 
-    const weightValue = values.weight?.trim() ?? "";
-    const heightValue = values.height?.trim() ?? "";
+    const weightValue = values.weight ?? "";
+    const heightValue = values.height ?? "";
     const weightUnit = units.weight ?? "";
     const heightUnit = units.height ?? "";
     if (
       weightValue.length === 0 ||
       heightValue.length === 0 ||
       weightUnit.length === 0 ||
-      heightUnit.length === 0
+      heightUnit.length === 0 ||
+      (heightUnit === "ft" &&
+        ((values.heightInches ?? "").length === 0 ||
+          units.heightInches !== "in"))
     ) {
-      setCalculationError("Enter a weight and height and select both units.");
+      setCalculationError(
+        heightUnit === "ft"
+          ? "Enter a weight and a height in feet and inches and select the units."
+          : "Enter a weight and height and select both units.",
+      );
       setResult(undefined);
       return;
     }
     try {
       const parsedWeight = parseAdultBmiInput(weightValue, "Weight");
-      const parsedHeight = parseAdultBmiInput(heightValue, "Height");
       const weightKg = normalizeQuantity("weight", parsedWeight, weightUnit);
-      const heightCanonical = normalizeQuantity("height", parsedHeight, heightUnit);
-      const nextResult = calculateAdultBmi(
-        { type: "weight", value: weightKg.value, unit: "kg" },
-        { type: "height", value: heightCanonical.value, unit: "m" },
-      );
+      const nextResult =
+        heightUnit === "ft"
+          ? calculateAdultBmiFromFeetAndInches(
+              { type: "weight", value: weightKg.value, unit: "kg" },
+              heightValue,
+              values.heightInches ?? "",
+            )
+          : calculateAdultBmi(
+              { type: "weight", value: weightKg.value, unit: "kg" },
+              {
+                type: "height",
+                value: normalizeQuantity(
+                  "height",
+                  parseAdultBmiInput(heightValue, "Height"),
+                  heightUnit,
+                ).value,
+                unit: "m",
+              },
+            );
       setResult(nextResult);
       setCalculationError("");
     } catch (error) {
@@ -193,7 +253,9 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           return (
             <fieldset className="calculator-input" key={input.id}>
               <legend>{input.label}</legend>
-              <label htmlFor={`${input.id}-value`}>Value</label>
+              <label htmlFor={`${input.id}-value`}>
+                {bmiMode && input.id === "height" && unit === "ft" ? "Feet" : "Value"}
+              </label>
               <input
                 id={`${input.id}-value`}
                 type="text"
@@ -213,15 +275,47 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                 </option>
                 {input.units.map((unitId) => (
                   <option value={unitId} key={unitId}>
-                    {resolveUnit(input.quantity, unitId).symbol}
+                    {bmiMode && input.id === "height" && unitId === "ft"
+                      ? "ft + in"
+                      : resolveUnit(input.quantity, unitId).symbol}
                   </option>
                 ))}
               </select>
+              {bmiMode && input.id === "height" && unit === "ft" && (
+                <>
+                  <label htmlFor="height-inches-value">Inches</label>
+                  <input
+                    id="height-inches-value"
+                    type="text"
+                    inputMode="decimal"
+                    value={values.heightInches ?? ""}
+                    onChange={(event) =>
+                      updateValue("heightInches", event.currentTarget.value)
+                    }
+                  />
+                  <label htmlFor="height-inches-unit">Inches unit</label>
+                  <select
+                    id="height-inches-unit"
+                    value={units.heightInches ?? ""}
+                    required
+                    onChange={(event) =>
+                      updateUnit("heightInches", event.currentTarget.value)
+                    }
+                  >
+                    <option value="" disabled>
+                      Select a unit
+                    </option>
+                    <option value="in">in</option>
+                  </select>
+                </>
+              )}
               <CanonicalInputEcho
                 input={input}
                 value={value}
                 unit={unit}
                 bmiMode={bmiMode}
+                additionalValue={values.heightInches ?? ""}
+                additionalUnit={units.heightInches ?? ""}
               />
               {input.plausibilityBounds?.minimum !== undefined && (
                 <p className="plausibility-bound">
@@ -259,8 +353,8 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           </p>
           <p>Category: {result.band}</p>
           <p>
-            Canonical inputs: {result.weightKg.toDecimalPlaces(1).toFixed(1)} kg,
-            {" "}{result.heightCm.toDecimalPlaces(1).toFixed(1)} cm
+            Canonical inputs: {result.weightKg.toString()} kg,
+            {" "}{result.heightCm.toString()} cm
           </p>
         </div>
       )}

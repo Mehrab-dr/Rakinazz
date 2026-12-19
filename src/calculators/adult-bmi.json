@@ -20,7 +20,7 @@
       "id": "height",
       "label": "Height",
       "quantity": "height",
-      "units": ["cm", "m", "in"],
+      "units": ["cm", "m", "in", "ft"],
       "plausibilityBounds": {
         "unit": "m",
         "minimum": "0.5",
@@ -30,8 +30,8 @@
   ],
   "methodVersion": "1.0",
   "safetyWarnings": [
-    "For adults only; this value is not a diagnosis.",
-    "BMI does not distinguish fat mass from lean mass."
+    "Adult BMI only (18 years and over). Not valid for children. Not a diagnosis.",
+    "BMI may mislead with high muscle mass, oedema, pregnancy, or in people of different ethnic backgrounds. Interpret with clinical judgement."
   ],
   "status": "disabled",
   "sources": [
