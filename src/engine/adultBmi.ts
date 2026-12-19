@@ -1,5 +1,9 @@
 import Decimal from "decimal.js";
-import { toCanonical, type Quantity } from "../registry/unitRegistry";
+import {
+  normalizeQuantity,
+  toCanonical,
+  type Quantity,
+} from "../registry/unitRegistry";
 
 const CalculationDecimal = Decimal.clone({ precision: 40 });
 
@@ -27,7 +31,7 @@ export function parseAdultBmiInput(
   value: string,
   label: "Weight" | "Height",
 ): Decimal {
-  if (value.trim().length === 0) {
+  if (value.length === 0) {
     throw new RangeError(`${label} is required.`);
   }
   if (!/^\d+(?:\.\d+)?$/.test(value)) {
@@ -40,6 +44,34 @@ export function parseAdultBmiInput(
     throw new RangeError(`${label} must be greater than zero.`);
   }
   return parsed;
+}
+
+export function parseAdultBmiInchesInput(value: string): Decimal {
+  if (value.length === 0) {
+    throw new RangeError("Inches is required.");
+  }
+  if (!/^\d+(?:\.\d+)?$/.test(value)) {
+    throw new RangeError(
+      "Inches must contain digits and at most one decimal point, with no commas, spaces, exponents, or trailing text.",
+    );
+  }
+
+  const parsed = new CalculationDecimal(value);
+  if (!parsed.isFinite() || parsed.isNegative() || parsed.greaterThanOrEqualTo(12)) {
+    throw new RangeError("Inches must be from 0 to less than 12 when entered with feet.");
+  }
+  return parsed;
+}
+
+export function adultBmiHeightFromFeetAndInches(
+  feetValue: string,
+  inchesValue: string,
+): Decimal {
+  const feet = parseAdultBmiInput(feetValue, "Height");
+  const inches = parseAdultBmiInchesInput(inchesValue);
+  return new CalculationDecimal(
+    normalizeQuantity("height", feet, "ft").value.toString(),
+  ).plus(normalizeQuantity("height", inches, "in").value);
 }
 
 export function classifyAdultBmi(value: Decimal): AdultBmiBand {
@@ -90,4 +122,16 @@ export function calculateAdultBmi(
     heightMetres,
     heightCm,
   };
+}
+
+export function calculateAdultBmiFromFeetAndInches(
+  weight: Quantity<"weight">,
+  feetValue: string,
+  inchesValue: string,
+): AdultBmiResult {
+  const heightMetres = adultBmiHeightFromFeetAndInches(feetValue, inchesValue);
+  return calculateAdultBmi(
+    weight,
+    { type: "height", value: heightMetres, unit: "m" },
+  );
 }

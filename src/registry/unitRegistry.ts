@@ -140,6 +140,12 @@ export const unitRegistry = {
         toCanonicalOffset: "0",
         displayPrecision: 1,
       },
+      ft: {
+        symbol: "ft",
+        toCanonicalFactor: "0.3048",
+        toCanonicalOffset: "0",
+        displayPrecision: 2,
+      },
     },
   },
   temperature: {
