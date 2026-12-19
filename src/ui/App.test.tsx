@@ -16,11 +16,12 @@ describe("App", () => {
     expect(markup).toContain("Information");
     expect(markup).toContain("Body mass index (adult)");
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
+    expect(markup).toContain("Estimated date of delivery (EDD)");
     expect(markup).not.toContain("Unavailable:");
     expect(markup).not.toContain("Ready for offline use");
   });
 
-  it("enables only BMI, CKD-EPI 2021 eGFRcr, and eAG", () => {
+  it("enables BMI, CKD-EPI 2021 eGFRcr, eAG, and EDD only", () => {
     expect(
       calculatorDefinitions
         .filter((calculator) => calculator.status === "enabled")
@@ -30,7 +31,22 @@ describe("App", () => {
       "adult-bmi",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
+      "estimated-due-date",
     ]);
+  });
+
+  it("renders the EDD source on the Information screen", () => {
+    const markup = renderToStaticMarkup(
+      createElement(InformationScreen, {
+        calculators: calculatorDefinitions.filter(
+          (calculator) => calculator.id === "estimated-due-date",
+        ),
+      }),
+    );
+
+    expect(markup).toContain("ACOG Committee Opinion No. 700: Methods for Estimating the Due Date.");
+    expect(markup).toContain("2017;129(5):e150-e154.");
+    expect(markup).toContain("2026-12-20");
   });
 
   it("renders the WHO source details only in the Information screen", () => {

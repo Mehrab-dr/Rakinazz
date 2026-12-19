@@ -1,5 +1,14 @@
 [
   {
+    "calculatorId": "estimated-due-date",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "source, formula, cycle adjustment, date handling, boundaries",
+    "status": "approved",
+    "statusReason": "Reviewer confirmed source, formula, cycle adjustment, date handling, and boundaries on 2026-12-20."
+  },
+  {
     "calculatorId": "adult-bmi",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",

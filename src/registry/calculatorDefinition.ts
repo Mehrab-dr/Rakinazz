@@ -31,9 +31,26 @@ export interface ChoiceCalculatorInputDefinition {
   }[];
 }
 
+export interface DateCalculatorInputDefinition {
+  readonly kind: "date";
+  readonly id: string;
+  readonly label: string;
+  readonly required: boolean;
+}
+
+export interface TextCalculatorInputDefinition {
+  readonly kind: "text";
+  readonly id: string;
+  readonly label: string;
+  readonly inputMode: "text" | "numeric";
+  readonly required: boolean;
+}
+
 export type CalculatorInputDefinition =
   | QuantityCalculatorInputDefinition
-  | ChoiceCalculatorInputDefinition;
+  | ChoiceCalculatorInputDefinition
+  | DateCalculatorInputDefinition
+  | TextCalculatorInputDefinition;
 
 export interface CalculatorSource {
   readonly title: string;
@@ -84,6 +101,9 @@ export function validateCalculatorDefinition(
       if (optionValues.size !== input.options.length) {
         throw new TypeError(`Input "${input.id}" in ${sourceName} has duplicate options.`);
       }
+      continue;
+    }
+    if (input.kind === "date" || input.kind === "text") {
       continue;
     }
 

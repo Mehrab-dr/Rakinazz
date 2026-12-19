@@ -37,6 +37,41 @@
           {
             "type": "object",
             "additionalProperties": false,
+            "required": ["kind", "id", "label", "required"],
+            "properties": {
+              "kind": { "const": "date" },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": { "type": "boolean" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id", "label", "inputMode", "required"],
+            "properties": {
+              "kind": { "const": "text" },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputMode": { "enum": ["text", "numeric"] },
+              "required": { "type": "boolean" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
             "required": [
               "kind",
               "id",
