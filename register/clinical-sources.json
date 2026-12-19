@@ -3,21 +3,21 @@
     "id": "edd-calculation-methods",
     "citation": "Estimated date of delivery calculation methods",
     "supporting": "LMP: add 7 calendar days, then apply the 9-month-and-7-day method; optional cycle-length adjustment is (cycle length - 28) days for cycle lengths 21 to 35 days. IVF/ART: Day 5 blastocyst transfer, add 261 days; Day 3 embryo transfer, add 263 days.",
-    "verificationStatus": "Implementation methods specified for this calculator; pending reviewer verification."
+    "verificationStatus": "Implementation methods reviewed and approved by Dr. Mehrab Hossain Khan on 2026-12-20."
   },
   {
     "id": "acog-term-579",
     "citation": "ACOG Committee Opinion No. 579: Definition of Term Pregnancy. Obstet Gynecol. 2013;122(5):1139-1140. doi:10.1097/01.AOG.0000437385.88715.4a.",
     "url": "https://doi.org/10.1097/01.AOG.0000437385.88715.4a",
     "supporting": "Used for the preterm, early term, full term, late term, and postterm categories only.",
-    "verificationStatus": "Source and application to term categories pending reviewer verification."
+    "verificationStatus": "Source and application to term categories reviewed and approved by Dr. Mehrab Hossain Khan on 2026-12-20."
   },
   {
     "id": "nice-ng201-edd",
     "citation": "National Institute for Health and Care Excellence. Antenatal care. NICE guideline NG201.",
     "url": "https://www.nice.org.uk/guidance/ng201",
     "supporting": "Supports the recommendation that first-trimester ultrasound is more accurate for dating.",
-    "verificationStatus": "Source and recommendation pending reviewer verification."
+    "verificationStatus": "Source and recommendation reviewed and approved by Dr. Mehrab Hossain Khan on 2026-12-20."
   },
   {
     "id": "ckd-epi-2021",

@@ -17,13 +17,11 @@ describe("App", () => {
     expect(markup).toContain("Body mass index (adult)");
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
-    expect(markup).toContain(
-      "Unavailable: Pending source verification and reviewer sign-off",
-    );
+    expect(markup).not.toContain("Unavailable:");
     expect(markup).not.toContain("Ready for offline use");
   });
 
-  it("keeps the expanded EDD calculator disabled pending source verification", () => {
+  it("enables EDD after the clinical review and source verification", () => {
     expect(
       calculatorDefinitions
         .filter((calculator) => calculator.status === "enabled")
@@ -33,6 +31,7 @@ describe("App", () => {
       "adult-bmi",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
+      "estimated-due-date",
     ]);
   });
 
