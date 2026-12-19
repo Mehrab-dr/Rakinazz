@@ -4,9 +4,9 @@
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
     "signedOffAt": "2026-12-20",
-    "scopeReviewed": "source, formula, cycle adjustment, date handling, boundaries",
+    "scopeReviewed": "EDD formulas, LMP and IVF/ART validation, gestational age calculation, term categories, screen text, and ACOG No. 579/NICE NG201 source applicability",
     "status": "approved",
-    "statusReason": "Reviewer confirmed source, formula, cycle adjustment, date handling, and boundaries on 2026-12-20."
+    "statusReason": "Clinical review approved enablement on 2026-12-20 after reviewing EDD formulas, LMP and IVF/ART validation, gestational age calculation, term categories, screen text, and ACOG No. 579/NICE NG201 source applicability."
   },
   {
     "calculatorId": "adult-bmi",

@@ -242,13 +242,14 @@ describe("EDD mode state and screen", () => {
 });
 
 describe("EDD definition and release gate", () => {
-  it("records both methods and keeps the expanded calculator disabled pending review", () => {
+  it("records both verified sources and the clinical reviewer sign-off", () => {
     const definition = validateCalculatorDefinition(
       eddDefinition,
       "src/calculators/estimated-due-date.json",
     );
-    expect(definition.status).toBe("disabled");
-    expect(definition.disabledReason).toContain("Pending source verification");
+    expect(definition.status).toBe("enabled");
+    expect(definition.disabledReason).toBeNull();
+    expect(definition.sources.every(({ verified }) => verified)).toBe(true);
     expect(definition.sources.map(({ title }) => title)).toEqual([
       "ACOG Committee Opinion No. 579: Definition of Term Pregnancy",
       "NICE NG201: Antenatal care",
@@ -262,6 +263,9 @@ describe("EDD definition and release gate", () => {
       }),
     );
     expect(releaseGateFailures(definition, () => true, signoffs)).toEqual([]);
+    expect(releaseGateFailures(definition, () => true, [])).toContain(
+      "requires a matching named reviewer sign-off in the register",
+    );
   });
 
   it("documents the term and ultrasound sources on Information, not the calculator form", () => {
@@ -280,7 +284,7 @@ describe("EDD definition and release gate", () => {
     expect(infoMarkup).not.toContain("ACOG Committee Opinion No. 700");
   });
 
-  it("does not add EDD to the enabled calculator set before its review gate passes", () => {
+  it("includes EDD in the enabled calculator set after its review gate passes", () => {
     expect(
       calculatorDefinitions
         .filter((calculator) => calculator.status === "enabled")
@@ -290,6 +294,7 @@ describe("EDD definition and release gate", () => {
       "adult-bmi",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
+      "estimated-due-date",
     ]);
   });
 });
