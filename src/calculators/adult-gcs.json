@@ -1,0 +1,60 @@
+{
+  "id": "adult-gcs",
+  "name": "Adult Glasgow Coma Scale",
+  "category": "Neurology",
+  "inputs": [
+    {
+      "kind": "choice",
+      "id": "eye-opening",
+      "label": "Eye opening (E)",
+      "options": [
+        { "value": "4", "label": "4 — Spontaneous" },
+        { "value": "3", "label": "3 — To speech" },
+        { "value": "2", "label": "2 — To pain" },
+        { "value": "1", "label": "1 — None" }
+      ]
+    },
+    {
+      "kind": "choice",
+      "id": "verbal-response",
+      "label": "Verbal response (V)",
+      "options": [
+        { "value": "5", "label": "5 — Oriented" },
+        { "value": "4", "label": "4 — Confused" },
+        { "value": "3", "label": "3 — Inappropriate words" },
+        { "value": "2", "label": "2 — Incomprehensible sounds" },
+        { "value": "1", "label": "1 — None" }
+      ]
+    },
+    {
+      "kind": "choice",
+      "id": "motor-response",
+      "label": "Motor response (M)",
+      "options": [
+        { "value": "6", "label": "6 — Obeys commands" },
+        { "value": "5", "label": "5 — Localizes to pain" },
+        { "value": "4", "label": "4 — Normal flexion / withdrawal" },
+        { "value": "3", "label": "3 — Abnormal flexion" },
+        { "value": "2", "label": "2 — Extension" },
+        { "value": "1", "label": "1 — None" }
+      ]
+    }
+  ],
+  "methodVersion": "Glasgow Coma Scale (1974)",
+  "safetyWarnings": ["Adult use only."],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale.",
+      "url": "https://doi.org/10.1016/S0140-6736(74)91639-0",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Pending reviewer",
+    "signedOff": false,
+    "signedOffAt": null
+  },
+  "testFiles": ["src/calculators/adult-gcs.test.ts"],
+  "disabledReason": "Disabled pending source verification and named reviewer sign-off."
+}

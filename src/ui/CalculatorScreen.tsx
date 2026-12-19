@@ -39,6 +39,10 @@ import {
   type EddDatingMethod,
   type EstimatedDueDateResult,
 } from "../engine/estimatedDueDate";
+import {
+  calculateAdultGcs,
+  type AdultGcsResult,
+} from "../engine/adultGcs";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -138,6 +142,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const ckdEpiMode = calculator.id === "ckd-epi-2021-egfrcr";
   const eAgMode = calculator.id === "estimated-average-glucose";
   const eddMode = calculator.id === "estimated-due-date";
+  const gcsMode = calculator.id === "adult-gcs";
   const datingMethodInput = calculator.inputs.find(
     (input): input is ChoiceCalculatorInputDefinition =>
       input.id === "dating-method" && input.kind === "choice",
@@ -151,6 +156,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const [egfrResult, setEgfrResult] = useState<EstimatedGfr>();
   const [eAgResult, setEAgResult] = useState<EstimatedAverageGlucose>();
   const [eddResult, setEddResult] = useState<EstimatedDueDateResult>();
+  const [gcsResult, setGcsResult] = useState<AdultGcsResult>();
   const [calculationError, setCalculationError] = useState("");
   const [eddDatingMethod, setEddDatingMethod] = useState<EddDatingMethod>("lmp");
 
@@ -160,6 +166,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     setEgfrResult(undefined);
     setEAgResult(undefined);
     setEddResult(undefined);
+    setGcsResult(undefined);
     setCalculationError("");
   }
 
@@ -176,6 +183,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     setEgfrResult(undefined);
     setEAgResult(undefined);
     setEddResult(undefined);
+    setGcsResult(undefined);
     setCalculationError("");
   }
 
@@ -197,7 +205,32 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!bmiMode && !ckdEpiMode && !eAgMode && !eddMode) {
+    if (!bmiMode && !ckdEpiMode && !eAgMode && !eddMode && !gcsMode) {
+      return;
+    }
+
+    if (gcsMode) {
+      try {
+        const result = calculateAdultGcs({
+          eyeOpening: values["eye-opening"] ?? "",
+          verbalResponse: values["verbal-response"] ?? "",
+          motorResponse: values["motor-response"] ?? "",
+        });
+        if (result === undefined) {
+          setGcsResult(undefined);
+          setCalculationError(
+            "Select eye opening, verbal response, and motor response.",
+          );
+          return;
+        }
+        setGcsResult(result);
+        setCalculationError("");
+      } catch (error) {
+        setGcsResult(undefined);
+        setCalculationError(
+          error instanceof Error ? error.message : "Unable to calculate GCS.",
+        );
+      }
       return;
     }
 
@@ -586,7 +619,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
             </fieldset>
           );
           })}
-        {(bmiMode || ckdEpiMode || eAgMode || eddMode) && (
+        {(bmiMode || ckdEpiMode || eAgMode || eddMode || gcsMode) && (
           <button type="submit">
             {bmiMode
               ? "Calculate BMI"
@@ -594,7 +627,9 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                 ? "Calculate eGFR"
                 : eAgMode
                   ? "Calculate eAG"
-                  : "Calculate EDD"}
+                  : eddMode
+                    ? "Calculate EDD"
+                    : "Calculate GCS"}
           </button>
         )}
       </form>
@@ -673,6 +708,22 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
             {eddResult.datingMethod === "lmp"
               ? "EDD is calculated from LMP using the 9-month-and-7-day method, with optional cycle adjustment. Term categories follow ACOG Committee Opinion No. 579."
               : "IVF/ART EDD is calculated from embryo transfer date using the selected embryo stage. Term categories follow ACOG Committee Opinion No. 579."}
+          </p>
+        </div>
+      )}
+      {gcsMode && gcsResult && (
+        <div aria-live="polite">
+          <p>
+            E: <output>{gcsResult.eyeOpening}</output>
+          </p>
+          <p>
+            V: <output>{gcsResult.verbalResponse}</output>
+          </p>
+          <p>
+            M: <output>{gcsResult.motorResponse}</output>
+          </p>
+          <p>
+            Total: <output>{gcsResult.total}</output>
           </p>
         </div>
       )}

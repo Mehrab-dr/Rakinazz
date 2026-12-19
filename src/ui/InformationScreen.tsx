@@ -75,6 +75,20 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                       </p>
                     </div>
                   ))}
+              {calculator.id === "adult-gcs" &&
+                clinicalSources
+                  .filter((source) => source.id === "adult-gcs-1974")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Calculator ID: {source.calculatorId}</p>
+                      <p>Citation: {source.citation}</p>
+                      {source.url && <p>Source: {source.url}</p>}
+                      <p>Reviewer: {source.reviewerName ?? "Not assigned"}</p>
+                      <p>Review date: {source.reviewerDate ?? "Not reviewed"}</p>
+                      <p>Review status: {source.reviewStatus}</p>
+                      <p>Verification: {source.verificationStatus}</p>
+                    </div>
+                  ))}
               {calculator.id === "estimated-due-date" &&
                 clinicalSources
                   .filter((source) =>
