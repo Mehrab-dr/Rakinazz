@@ -77,11 +77,19 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                   ))}
               {calculator.id === "estimated-due-date" &&
                 clinicalSources
-                  .filter((source) => source.id === "acog-edd-700")
+                  .filter((source) =>
+                    [
+                      "edd-calculation-methods",
+                      "acog-term-579",
+                      "nice-ng201-edd",
+                    ].includes(source.id),
+                  )
                   .map((source) => (
                     <div key={source.id}>
                       <p>Citation: {source.citation}</p>
-                      <p>Retrieved: {source.retrievedAt}</p>
+                      {source.url && <p>Source: {source.url}</p>}
+                      {source.supporting && <p>Supporting: {source.supporting}</p>}
+                      {source.retrievedAt && <p>Retrieved: {source.retrievedAt}</p>}
                       <p>Verification: {source.verificationStatus}</p>
                     </div>
                   ))}

@@ -17,11 +17,13 @@ describe("App", () => {
     expect(markup).toContain("Body mass index (adult)");
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
-    expect(markup).not.toContain("Unavailable:");
+    expect(markup).toContain(
+      "Unavailable: Pending source verification and reviewer sign-off",
+    );
     expect(markup).not.toContain("Ready for offline use");
   });
 
-  it("enables BMI, CKD-EPI 2021 eGFRcr, eAG, and EDD only", () => {
+  it("keeps the expanded EDD calculator disabled pending source verification", () => {
     expect(
       calculatorDefinitions
         .filter((calculator) => calculator.status === "enabled")
@@ -31,7 +33,6 @@ describe("App", () => {
       "adult-bmi",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
-      "estimated-due-date",
     ]);
   });
 
@@ -44,9 +45,12 @@ describe("App", () => {
       }),
     );
 
-    expect(markup).toContain("ACOG Committee Opinion No. 700: Methods for Estimating the Due Date.");
-    expect(markup).toContain("2017;129(5):e150-e154.");
-    expect(markup).toContain("2026-12-20");
+    expect(markup).toContain("ACOG Committee Opinion No. 579");
+    expect(markup).toContain("NICE guideline NG201");
+    expect(markup).toContain("9-month-and-7-day method");
+    expect(markup).toContain("add 261 days");
+    expect(markup).toContain("add 263 days");
+    expect(markup).not.toContain("ACOG Committee Opinion No. 700");
   });
 
   it("renders the WHO source details only in the Information screen", () => {
