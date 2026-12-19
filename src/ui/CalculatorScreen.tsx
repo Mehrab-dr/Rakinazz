@@ -39,6 +39,11 @@ import {
   type EddDatingMethod,
   type EstimatedDueDateResult,
 } from "../engine/estimatedDueDate";
+import {
+  datePickerValueFromDmy,
+  dmyValueFromDatePicker,
+  localDatePickerMaximum,
+} from "./datePickerValue";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -471,13 +476,25 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                 <label htmlFor={`${input.id}-value`}>{input.label}</label>
                 <input
                   id={`${input.id}-value`}
-                  type="text"
-                  inputMode={input.inputMode}
-                  placeholder={dateInput ? "DD/MM/YYYY" : undefined}
-                  value={value}
+                  type={dateInput ? "date" : "text"}
+                  lang={dateInput ? "en-GB" : undefined}
+                  inputMode={dateInput ? undefined : input.inputMode}
+                  max={dateInput ? localDatePickerMaximum() : undefined}
+                  aria-describedby={dateInput ? `${input.id}-format` : undefined}
+                  value={dateInput ? datePickerValueFromDmy(value) : value}
                   required={input.required && !eddMode}
-                  onChange={(event) => updateValue(input.id, event.currentTarget.value)}
+                  onChange={(event) =>
+                    updateValue(
+                      input.id,
+                      dateInput
+                        ? dmyValueFromDatePicker(event.currentTarget.value)
+                        : event.currentTarget.value,
+                    )
+                  }
                 />
+                {dateInput && (
+                  <p id={`${input.id}-format`}>Date format: DD/MM/YYYY.</p>
+                )}
                 {eddMode &&
                   input.id === "cycle-length" &&
                   value.trim().length === 0 && <p>Blank uses 28 days.</p>}

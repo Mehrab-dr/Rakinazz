@@ -12,6 +12,11 @@ import eddDefinition from "./estimated-due-date.json" with { type: "json" };
 import { CalculatorScreen } from "../ui/CalculatorScreen";
 import { InformationScreen } from "../ui/InformationScreen";
 import {
+  datePickerValueFromDmy,
+  dmyValueFromDatePicker,
+  localDatePickerMaximum,
+} from "../ui/datePickerValue";
+import {
   calculateEstimatedDueDate,
   classifyEddTermCategory,
   formatEddGestationalAge,
@@ -162,6 +167,17 @@ describe("gestational age and term categories", () => {
 });
 
 describe("EDD mode state and screen", () => {
+  it("converts picker ISO values to the validated DD/MM/YYYY form", () => {
+    expect(datePickerValueFromDmy("29/02/2024")).toBe("2024-02-29");
+    expect(datePickerValueFromDmy("invalid")).toBe("");
+    expect(dmyValueFromDatePicker("2024-02-29")).toBe("29/02/2024");
+    expect(dmyValueFromDatePicker("")).toBe("");
+    const now = new Date();
+    expect(localDatePickerMaximum()).toBe(
+      `${String(now.getFullYear()).padStart(4, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
+    );
+  });
+
   it("clears all values whenever the dating mode changes in either direction", () => {
     const lmpToArt = resetEddModeState(
       {
@@ -210,7 +226,10 @@ describe("EDD mode state and screen", () => {
     expect(markup).toContain('value="lmp"');
     expect(markup).toContain("First day of LMP");
     expect(markup).toContain("Cycle length (days)");
-    expect(markup).toContain('placeholder="DD/MM/YYYY"');
+    expect(markup).toContain('type="date"');
+    expect(markup).toContain('lang="en-GB"');
+    expect(markup).toContain("Date format: DD/MM/YYYY.");
+    expect(markup).toMatch(/max="\d{4}-\d{2}-\d{2}"/);
     expect(markup).not.toContain("Embryo transfer date");
     expect(markup).not.toContain("ACOG Committee Opinion No. 700");
 
