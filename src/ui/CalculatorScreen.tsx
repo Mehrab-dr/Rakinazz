@@ -31,6 +31,10 @@ import {
   parseEstimatedAverageGlucoseInput,
   type EstimatedAverageGlucose,
 } from "../engine/estimatedAverageGlucose";
+import {
+  calculateEstimatedDueDate,
+  type EstimatedDueDateResult,
+} from "../engine/estimatedDueDate";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -129,6 +133,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const bmiMode = calculator.id === "adult-bmi";
   const ckdEpiMode = calculator.id === "ckd-epi-2021-egfrcr";
   const eAgMode = calculator.id === "estimated-average-glucose";
+  const eddMode = calculator.id === "estimated-due-date";
   const [values, setValues] = useState<Record<string, string>>({});
   const [units, setUnits] = useState<Record<string, string>>(
     (): Record<string, string> =>
@@ -137,6 +142,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const [bmiResult, setBmiResult] = useState<AdultBmiResult>();
   const [egfrResult, setEgfrResult] = useState<EstimatedGfr>();
   const [eAgResult, setEAgResult] = useState<EstimatedAverageGlucose>();
+  const [eddResult, setEddResult] = useState<EstimatedDueDateResult>();
   const [calculationError, setCalculationError] = useState("");
 
   function updateValue(id: string, value: string) {
@@ -144,6 +150,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     setBmiResult(undefined);
     setEgfrResult(undefined);
     setEAgResult(undefined);
+    setEddResult(undefined);
     setCalculationError("");
   }
 
@@ -159,12 +166,33 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     setBmiResult(undefined);
     setEgfrResult(undefined);
     setEAgResult(undefined);
+    setEddResult(undefined);
     setCalculationError("");
   }
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!bmiMode && !ckdEpiMode && !eAgMode) {
+    if (!bmiMode && !ckdEpiMode && !eAgMode && !eddMode) {
+      return;
+    }
+
+    if (eddMode) {
+      const lmp = values.lmp ?? "";
+      const cycleLength = values["cycle-length"] ?? "";
+      if (lmp.length === 0) {
+        setCalculationError("Enter the first day of the last menstrual period.");
+        setEddResult(undefined);
+        return;
+      }
+      try {
+        setEddResult(calculateEstimatedDueDate(lmp, cycleLength));
+        setCalculationError("");
+      } catch (error) {
+        setEddResult(undefined);
+        setCalculationError(
+          error instanceof Error ? error.message : "Unable to calculate EDD.",
+        );
+      }
       return;
     }
 
@@ -288,7 +316,9 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
         Back to calculators
       </button>
       <h2 id="calculator-title">{calculator.name}</h2>
-      <p>Method version: {calculator.methodVersion}</p>
+      <p>
+        {eddMode ? "Method" : "Method version"}: {calculator.methodVersion}
+      </p>
       {bmiMode && (
         <p>
           Adult BMI only (18 years and over). It is not valid for children.
@@ -340,6 +370,44 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                     </option>
                   ))}
                 </select>
+              </fieldset>
+            );
+          }
+
+          if (input.kind === "date") {
+            const value = values[input.id] ?? "";
+            return (
+              <fieldset className="calculator-input" key={input.id}>
+                <legend>{input.label}</legend>
+                <label htmlFor={`${input.id}-value`}>{input.label}</label>
+                <input
+                  id={`${input.id}-value`}
+                  type="date"
+                  value={value}
+                  required={input.required}
+                  onChange={(event) => updateValue(input.id, event.currentTarget.value)}
+                />
+              </fieldset>
+            );
+          }
+
+          if (input.kind === "text") {
+            const value = values[input.id] ?? "";
+            return (
+              <fieldset className="calculator-input" key={input.id}>
+                <legend>{input.label}</legend>
+                <label htmlFor={`${input.id}-value`}>{input.label}</label>
+                <input
+                  id={`${input.id}-value`}
+                  type="text"
+                  inputMode={input.inputMode}
+                  value={value}
+                  required={input.required}
+                  onChange={(event) => updateValue(input.id, event.currentTarget.value)}
+                />
+                {eddMode &&
+                  input.id === "cycle-length" &&
+                  value.length === 0 && <p>Assumed 28-day cycle.</p>}
               </fieldset>
             );
           }
@@ -445,9 +513,15 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
             </fieldset>
           );
         })}
-        {(bmiMode || ckdEpiMode || eAgMode) && (
+        {(bmiMode || ckdEpiMode || eAgMode || eddMode) && (
           <button type="submit">
-            {bmiMode ? "Calculate BMI" : ckdEpiMode ? "Calculate eGFR" : "Calculate eAG"}
+            {bmiMode
+              ? "Calculate BMI"
+              : ckdEpiMode
+                ? "Calculate eGFR"
+                : eAgMode
+                  ? "Calculate eAG"
+                  : "Calculate EDD"}
           </button>
         )}
       </form>
@@ -492,6 +566,25 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           <p>
             eAG:{" "}
             <output>{formatEstimatedAverageGlucose(eAgResult.mmolL)} mmol/L</output>
+          </p>
+        </div>
+      )}
+      {eddMode && eddResult && (
+        <div aria-live="polite">
+          <p>Estimated date of delivery: {eddResult.eddWritten}</p>
+          <p>ISO date: {eddResult.eddISO}</p>
+          <p>LMP: {eddResult.lmpISO}</p>
+          <p>Cycle length used: {eddResult.cycleLengthUsed} days</p>
+          {eddResult.assumed28DayCycle && <p>Assumed 28-day cycle.</p>}
+          {eddResult.adjustmentDays !== 0 && (
+            <p>
+              Cycle adjustment: {Math.abs(eddResult.adjustmentDays)} days{" "}
+              {eddResult.adjustmentDays > 0 ? "added" : "subtracted"}.
+            </p>
+          )}
+          <p>
+            EDD is an estimate. Confirm with ultrasound or clinical assessment
+            when appropriate.
           </p>
         </div>
       )}

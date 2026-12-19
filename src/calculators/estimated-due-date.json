@@ -1,0 +1,39 @@
+{
+  "id": "estimated-due-date",
+  "name": "Estimated date of delivery (EDD)",
+  "category": "Pregnancy",
+  "inputs": [
+    {
+      "kind": "date",
+      "id": "lmp",
+      "label": "First day of last menstrual period (LMP)",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "cycle-length",
+      "label": "Cycle length (days, optional)",
+      "inputMode": "numeric",
+      "required": false
+    }
+  ],
+  "methodVersion": "Naegele's rule (LMP method)",
+  "safetyWarnings": [
+    "EDD is an estimate. Confirm with ultrasound or clinical assessment when appropriate."
+  ],
+  "status": "enabled",
+  "sources": [
+    {
+      "title": "ACOG Committee Opinion No. 700: Methods for Estimating the Due Date",
+      "url": "https://doi.org/10.1097/AOG.0000000000002046",
+      "verified": true
+    }
+  ],
+  "reviewer": {
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-20"
+  },
+  "testFiles": ["src/calculators/estimated-due-date.test.ts"],
+  "disabledReason": null
+}
