@@ -71,4 +71,28 @@ describe("calculator release gate", () => {
       releaseGateFailures(fullyReviewedEnabledDefinition, () => true, []),
     ).toContain("requires a matching named reviewer sign-off in the register");
   });
+
+  it("does not allow a dummy calculator to be enabled without a verified source record", () => {
+    expect(
+      releaseGateFailures(
+        { ...fullyReviewedEnabledDefinition, sources: [] },
+        () => true,
+        [matchingSignoff],
+      ),
+    ).toContain("requires verified source material");
+  });
+
+  it("does not allow a dummy calculator to be enabled without a reviewer record", () => {
+    expect(
+      releaseGateFailures(fullyReviewedEnabledDefinition, () => true, []),
+    ).toContain("requires a matching named reviewer sign-off in the register");
+  });
+
+  it("does not allow a dummy calculator to be enabled when its tests fail", () => {
+    expect(
+      releaseGateFailures(fullyReviewedEnabledDefinition, () => false, [
+        matchingSignoff,
+      ]),
+    ).toContain("requires existing calculator test files");
+  });
 });
