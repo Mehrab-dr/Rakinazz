@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type {
+  ChoiceCalculatorInputDefinition,
   CalculatorDefinition,
   QuantityCalculatorInputDefinition,
 } from "../registry/calculatorDefinition";
@@ -33,6 +34,9 @@ import {
 } from "../engine/estimatedAverageGlucose";
 import {
   calculateEstimatedDueDate,
+  formatEddGestationalAge,
+  resetEddModeState,
+  type EddDatingMethod,
   type EstimatedDueDateResult,
 } from "../engine/estimatedDueDate";
 
@@ -134,6 +138,10 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const ckdEpiMode = calculator.id === "ckd-epi-2021-egfrcr";
   const eAgMode = calculator.id === "estimated-average-glucose";
   const eddMode = calculator.id === "estimated-due-date";
+  const datingMethodInput = calculator.inputs.find(
+    (input): input is ChoiceCalculatorInputDefinition =>
+      input.id === "dating-method" && input.kind === "choice",
+  );
   const [values, setValues] = useState<Record<string, string>>({});
   const [units, setUnits] = useState<Record<string, string>>(
     (): Record<string, string> =>
@@ -144,6 +152,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const [eAgResult, setEAgResult] = useState<EstimatedAverageGlucose>();
   const [eddResult, setEddResult] = useState<EstimatedDueDateResult>();
   const [calculationError, setCalculationError] = useState("");
+  const [eddDatingMethod, setEddDatingMethod] = useState<EddDatingMethod>("lmp");
 
   function updateValue(id: string, value: string) {
     setValues((previous) => ({ ...previous, [id]: value }));
@@ -170,6 +179,22 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     setCalculationError("");
   }
 
+  function changeEddDatingMethod(method: EddDatingMethod) {
+    const resetState = resetEddModeState(
+      {
+        datingMethod: eddDatingMethod,
+        values,
+        result: eddResult,
+        error: calculationError,
+      },
+      method,
+    );
+    setEddDatingMethod(resetState.datingMethod);
+    setValues(resetState.values);
+    setEddResult(resetState.result);
+    setCalculationError(resetState.error);
+  }
+
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!bmiMode && !ckdEpiMode && !eAgMode && !eddMode) {
@@ -177,15 +202,16 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     }
 
     if (eddMode) {
-      const lmp = values.lmp ?? "";
-      const cycleLength = values["cycle-length"] ?? "";
-      if (lmp.length === 0) {
-        setCalculationError("Enter the first day of the last menstrual period.");
-        setEddResult(undefined);
-        return;
-      }
       try {
-        setEddResult(calculateEstimatedDueDate(lmp, cycleLength));
+        setEddResult(
+          calculateEstimatedDueDate({
+            datingMethod: eddDatingMethod,
+            lmpDate: values.lmp,
+            cycleLength: values["cycle-length"],
+            transferDate: values["transfer-date"],
+            embryoStage: values["embryo-stage"],
+          }),
+        );
         setCalculationError("");
       } catch (error) {
         setEddResult(undefined);
@@ -347,8 +373,52 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
         ))}
       </ul>
 
-      <form onSubmit={calculate}>
-        {calculator.inputs.map((input) => {
+      {eddMode && eddDatingMethod === "ivf-art" && (
+        <p>
+          For IVF/ART, EDD is calculated from the embryo transfer date: Day 5 blastocyst, add 261 days; Day 3 embryo, add 263 days.
+        </p>
+      )}
+      {eddMode && eddDatingMethod === "ivf-art" && (
+        <p>
+          The transfer date and embryo stage should be confirmed from the fertility record.
+        </p>
+      )}
+      <form onSubmit={calculate} noValidate={eddMode}>
+        {eddMode && (
+          <fieldset className="calculator-input">
+            <legend>Dating method</legend>
+            <label htmlFor="dating-method">Dating method</label>
+            <select
+              id="dating-method"
+              value={eddDatingMethod}
+              onChange={(event) => {
+                const method = event.currentTarget.value;
+                if (method === "lmp" || method === "ivf-art") {
+                  changeEddDatingMethod(method);
+                }
+              }}
+            >
+              {datingMethodInput?.options.map((option) => (
+                <option value={option.value} key={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </fieldset>
+        )}
+        {calculator.inputs
+          .filter((input) => {
+            if (!eddMode) {
+              return true;
+            }
+            if (input.id === "dating-method") {
+              return false;
+            }
+            return eddDatingMethod === "lmp"
+              ? input.id === "lmp" || input.id === "cycle-length"
+              : input.id === "transfer-date" || input.id === "embryo-stage";
+          })
+          .map((input) => {
           if (input.kind === "choice") {
             const value = values[input.id] ?? "";
             return (
@@ -393,6 +463,8 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
 
           if (input.kind === "text") {
             const value = values[input.id] ?? "";
+            const dateInput =
+              eddMode && (input.id === "lmp" || input.id === "transfer-date");
             return (
               <fieldset className="calculator-input" key={input.id}>
                 <legend>{input.label}</legend>
@@ -401,13 +473,14 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                   id={`${input.id}-value`}
                   type="text"
                   inputMode={input.inputMode}
+                  placeholder={dateInput ? "DD/MM/YYYY" : undefined}
                   value={value}
-                  required={input.required}
+                  required={input.required && !eddMode}
                   onChange={(event) => updateValue(input.id, event.currentTarget.value)}
                 />
                 {eddMode &&
                   input.id === "cycle-length" &&
-                  value.length === 0 && <p>Assumed 28-day cycle.</p>}
+                  value.trim().length === 0 && <p>Blank uses 28 days.</p>}
               </fieldset>
             );
           }
@@ -512,7 +585,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
               )}
             </fieldset>
           );
-        })}
+          })}
         {(bmiMode || ckdEpiMode || eAgMode || eddMode) && (
           <button type="submit">
             {bmiMode
@@ -571,20 +644,35 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       )}
       {eddMode && eddResult && (
         <div aria-live="polite">
-          <p>Estimated date of delivery: {eddResult.eddWritten}</p>
-          <p>ISO date: {eddResult.eddISO}</p>
-          <p>LMP: {eddResult.lmpISO}</p>
-          <p>Cycle length used: {eddResult.cycleLengthUsed} days</p>
-          {eddResult.assumed28DayCycle && <p>Assumed 28-day cycle.</p>}
-          {eddResult.adjustmentDays !== 0 && (
+          <h3>Result</h3>
+          <p>
+            Estimated date of delivery: <output>{eddResult.eddWritten}</output>
+          </p>
+          <p>{formatEddGestationalAge(eddResult)}</p>
+          <p>Term category: {eddResult.termCategory}</p>
+          {eddResult.lmpISO && (
             <p>
-              Cycle adjustment: {Math.abs(eddResult.adjustmentDays)} days{" "}
-              {eddResult.adjustmentDays > 0 ? "added" : "subtracted"}.
+              Canonical inputs: LMP {eddResult.lmpISO}; cycle length{" "}
+              {eddResult.cycleLengthUsed} days
             </p>
           )}
+          {eddResult.transferDateISO && eddResult.embryoStage && (
+            <p>
+              Canonical inputs: transfer date {eddResult.transferDateISO}; embryo stage{" "}
+              {eddResult.embryoStage === "day-5" ? "Day 5 blastocyst" : "Day 3 embryo"}
+            </p>
+          )}
+          {eddResult.warning && (
+            <p className="input-warning" role="status">{eddResult.warning}</p>
+          )}
           <p>
-            EDD is an estimate. Confirm with ultrasound or clinical assessment
-            when appropriate.
+            EDD is an estimate. A first-trimester ultrasound is more accurate for dating.
+            Confirm with ultrasound or clinical assessment when appropriate.
+          </p>
+          <p>
+            {eddResult.datingMethod === "lmp"
+              ? "EDD is calculated from LMP using the 9-month-and-7-day method, with optional cycle adjustment. Term categories follow ACOG Committee Opinion No. 579."
+              : "IVF/ART EDD is calculated from embryo transfer date using the selected embryo stage. Term categories follow ACOG Committee Opinion No. 579."}
           </p>
         </div>
       )}

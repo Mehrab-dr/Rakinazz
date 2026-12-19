@@ -4,29 +4,72 @@
   "category": "Pregnancy",
   "inputs": [
     {
-      "kind": "date",
+      "kind": "choice",
+      "id": "dating-method",
+      "label": "Dating method",
+      "options": [
+        {
+          "value": "lmp",
+          "label": "LMP"
+        },
+        {
+          "value": "ivf-art",
+          "label": "IVF/ART"
+        }
+      ]
+    },
+    {
+      "kind": "text",
       "id": "lmp",
-      "label": "First day of last menstrual period (LMP)",
+      "label": "First day of LMP",
+      "inputMode": "text",
       "required": true
     },
     {
       "kind": "text",
       "id": "cycle-length",
-      "label": "Cycle length (days, optional)",
+      "label": "Cycle length (days)",
       "inputMode": "numeric",
       "required": false
+    },
+    {
+      "kind": "text",
+      "id": "transfer-date",
+      "label": "Embryo transfer date",
+      "inputMode": "text",
+      "required": true
+    },
+    {
+      "kind": "choice",
+      "id": "embryo-stage",
+      "label": "Embryo stage",
+      "options": [
+        {
+          "value": "day-5",
+          "label": "Day 5 blastocyst"
+        },
+        {
+          "value": "day-3",
+          "label": "Day 3 embryo"
+        }
+      ]
     }
   ],
-  "methodVersion": "Naegele's rule (LMP method)",
+  "methodVersion": "9-month-and-7-day LMP method; IVF/ART transfer-date method",
   "safetyWarnings": [
-    "EDD is an estimate. Confirm with ultrasound or clinical assessment when appropriate."
+    "EDD is an estimate. A first-trimester ultrasound is more accurate for dating. Confirm with ultrasound or clinical assessment when appropriate."
   ],
-  "status": "enabled",
+  "status": "disabled",
   "sources": [
     {
-      "title": "ACOG Committee Opinion No. 700: Methods for Estimating the Due Date",
-      "url": "https://doi.org/10.1097/AOG.0000000000002046",
-      "verified": true
+      "title": "ACOG Committee Opinion No. 579: Definition of Term Pregnancy",
+      "url": "https://doi.org/10.1097/01.AOG.0000437385.88715.4a",
+      "verified": false
+    },
+    {
+      "title": "NICE NG201: Antenatal care",
+      "url": "https://www.nice.org.uk/guidance/ng201",
+      "verified": false
     }
   ],
   "reviewer": {
@@ -35,5 +78,5 @@
     "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/estimated-due-date.test.ts"],
-  "disabledReason": null
+  "disabledReason": "Pending source verification and reviewer sign-off for IVF/ART dating and term categories."
 }
