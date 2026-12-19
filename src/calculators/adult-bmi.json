@@ -9,15 +9,23 @@
       "label": "Weight",
       "quantity": "weight",
       "units": ["kg", "lb"],
-      "plausibilityBounds": null
+      "plausibilityBounds": {
+        "unit": "kg",
+        "minimum": "20",
+        "maximum": "650"
+      }
     },
     {
       "kind": "quantity",
       "id": "height",
       "label": "Height",
       "quantity": "height",
-      "units": ["m", "cm", "in"],
-      "plausibilityBounds": null
+      "units": ["cm", "m", "in"],
+      "plausibilityBounds": {
+        "unit": "m",
+        "minimum": "0.5",
+        "maximum": "2.75"
+      }
     }
   ],
   "methodVersion": "1.0",
@@ -25,19 +33,19 @@
     "For adults only; this value is not a diagnosis.",
     "BMI does not distinguish fat mass from lean mass."
   ],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
-      "title": "WHO: Obesity and overweight",
-      "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
-      "verified": false
+      "title": "WHO, Nutrition for a healthy life - WHO recommendations",
+      "url": "https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index",
+      "verified": true
     }
   ],
   "reviewer": {
     "name": "Dr. Mehrab Hossain Khan",
     "signedOff": true,
-    "signedOffAt": "2026-12-18"
+    "signedOffAt": "2026-12-19"
   },
   "testFiles": ["src/calculators/adult-bmi.test.ts"],
-  "disabledReason": "Disabled pending source verification."
+  "disabledReason": null
 }

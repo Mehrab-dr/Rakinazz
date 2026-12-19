@@ -1,14 +1,19 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import type {
   CalculatorDefinition,
   QuantityCalculatorInputDefinition,
 } from "../registry/calculatorDefinition";
 import {
+  fromCanonical,
   normalizeQuantity,
   resolveUnit,
   type CanonicalQuantity,
   type QuantityType,
 } from "../registry/unitRegistry";
+import {
+  calculateAdultBmi,
+  type AdultBmiResult,
+} from "../engine/adultBmi";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -21,10 +26,12 @@ function CanonicalInputEcho({
   input,
   value,
   unit,
+  bmiMode,
 }: {
   input: QuantityCalculatorInputDefinition;
   value: string;
   unit: string;
+  bmiMode: boolean;
 }) {
   if (value.length === 0) {
     return <p className="canonical-echo">Enter a value to see its canonical input.</p>;
@@ -51,11 +58,18 @@ function CanonicalInputEcho({
     (lowerBound !== undefined && canonical.value.lessThan(lowerBound)) ||
     (upperBound !== undefined && canonical.value.greaterThan(upperBound));
   const canonicalSymbol = resolveUnit(canonical.type, canonical.unit).symbol;
+  const echo =
+    bmiMode && canonical.type === "height"
+      ? (() => {
+          const cm = fromCanonical("height", canonical.value, "cm");
+          return `${cm.value.toString()} ${resolveUnit("height", "cm").symbol}`;
+        })()
+      : `${canonical.value.toString()} ${canonicalSymbol}`;
 
   return (
     <>
       <p className="canonical-echo" aria-live="polite">
-        Canonical input: <output>{canonical.value.toString()} {canonicalSymbol}</output>
+        Canonical input: <output>{echo}</output>
       </p>
       {outsideBounds && (
         <p className="input-warning" role="status">
@@ -69,13 +83,63 @@ function CanonicalInputEcho({
 export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [units, setUnits] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<AdultBmiResult>();
+  const [calculationError, setCalculationError] = useState("");
+  const bmiMode = calculator.id === "adult-bmi";
 
   function updateValue(id: string, value: string) {
     setValues((previous) => ({ ...previous, [id]: value }));
+    setResult(undefined);
+    setCalculationError("");
   }
 
   function updateUnit(id: string, unit: string) {
     setUnits((previous) => ({ ...previous, [id]: unit }));
+    setResult(undefined);
+    setCalculationError("");
+  }
+
+  function calculate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!bmiMode) {
+      return;
+    }
+
+    const weightValue = values.weight?.trim() ?? "";
+    const heightValue = values.height?.trim() ?? "";
+    const weightUnit = units.weight ?? "";
+    const heightUnit = units.height ?? "";
+    if (
+      weightValue.length === 0 ||
+      heightValue.length === 0 ||
+      weightUnit.length === 0 ||
+      heightUnit.length === 0
+    ) {
+      setCalculationError("Enter a weight and height and select both units.");
+      setResult(undefined);
+      return;
+    }
+    if (!decimalInputPattern.test(weightValue) || !decimalInputPattern.test(heightValue)) {
+      setCalculationError("Enter a valid numeric weight and height.");
+      setResult(undefined);
+      return;
+    }
+
+    try {
+      const weightKg = normalizeQuantity("weight", weightValue, weightUnit);
+      const heightCanonical = normalizeQuantity("height", heightValue, heightUnit);
+      const nextResult = calculateAdultBmi(
+        { type: "weight", value: weightKg.value, unit: "kg" },
+        { type: "height", value: heightCanonical.value, unit: "m" },
+      );
+      setResult(nextResult);
+      setCalculationError("");
+    } catch (error) {
+      setResult(undefined);
+      setCalculationError(
+        error instanceof Error ? error.message : "Unable to calculate BMI.",
+      );
+    }
   }
 
   return (
@@ -85,13 +149,19 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       </button>
       <h2 id="calculator-title">{calculator.name}</h2>
       <p>Method version: {calculator.methodVersion}</p>
+      {bmiMode && (
+        <p>
+          Adult BMI only (18 years and over). It is not valid for children.
+          It does not show body composition and is not a diagnosis.
+        </p>
+      )}
       <ul className="safety-warnings" aria-label="Safety warnings">
         {calculator.safetyWarnings.map((warning) => (
           <li key={warning}>{warning}</li>
         ))}
       </ul>
 
-      <form onSubmit={(event) => event.preventDefault()}>
+      <form onSubmit={calculate}>
         {calculator.inputs.map((input) => {
           if (input.kind === "choice") {
             const value = values[input.id] ?? "";
@@ -147,21 +217,53 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                   </option>
                 ))}
               </select>
-              <CanonicalInputEcho input={input} value={value} unit={unit} />
+              <CanonicalInputEcho
+                input={input}
+                value={value}
+                unit={unit}
+                bmiMode={bmiMode}
+              />
               {input.plausibilityBounds?.minimum !== undefined && (
                 <p className="plausibility-bound">
-                  Minimum: {input.plausibilityBounds.minimum} {input.plausibilityBounds.unit}
+                  Minimum: {bmiMode && input.quantity === "height"
+                    ? "50"
+                    : input.plausibilityBounds.minimum}{" "}
+                  {bmiMode && input.quantity === "height"
+                    ? "cm"
+                    : input.plausibilityBounds.unit}
                 </p>
               )}
               {input.plausibilityBounds?.maximum !== undefined && (
                 <p className="plausibility-bound">
-                  Maximum: {input.plausibilityBounds.maximum} {input.plausibilityBounds.unit}
+                  Maximum: {bmiMode && input.quantity === "height"
+                    ? "275"
+                    : input.plausibilityBounds.maximum}{" "}
+                  {bmiMode && input.quantity === "height"
+                    ? "cm"
+                    : input.plausibilityBounds.unit}
                 </p>
               )}
             </fieldset>
           );
         })}
+        {bmiMode && <button type="submit">Calculate BMI</button>}
       </form>
+      {calculationError && (
+        <p className="input-error" role="alert">{calculationError}</p>
+      )}
+      {bmiMode && result && (
+        <div aria-live="polite">
+          <p>WHO international cut-offs.</p>
+          <p>
+            BMI: <output>{result.value.toDecimalPlaces(1).toFixed(1)} kg/m²</output>
+          </p>
+          <p>Category: {result.band}</p>
+          <p>
+            Canonical inputs: {result.weightKg.toDecimalPlaces(1).toFixed(1)} kg,
+            {" "}{result.heightCm.toDecimalPlaces(1).toFixed(1)} cm
+          </p>
+        </div>
+      )}
       <p className="calculator-notice">
         Inputs remain in memory and are not saved.
       </p>
