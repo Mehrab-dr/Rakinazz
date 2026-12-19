@@ -208,12 +208,11 @@ describe("adult BMI engine", () => {
     });
   });
 
-  it("enables adult BMI only", () => {
+  it("keeps adult BMI enabled", () => {
     expect(
-      calculatorDefinitions
-        .filter((calculator) => calculator.status === "enabled")
-        .map((calculator) => calculator.id),
-    ).toEqual(["adult-bmi"]);
+      calculatorDefinitions.find((calculator) => calculator.id === "adult-bmi")
+        ?.status,
+    ).toBe("enabled");
   });
 
   it("renders explicit SI defaults, conventional units, and BMI safety wording without a citation", () => {

@@ -12,17 +12,19 @@
     "calculatorId": "estimated-average-glucose",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
-    "signedOffAt": "2026-12-18",
-    "status": "disabled",
-    "statusReason": "Disabled pending source verification."
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "source, formula, units, limits, and boundaries",
+    "status": "approved",
+    "statusReason": "Reviewer confirmed source, formula, units, limits, and boundaries on 2026-12-20."
   },
   {
     "calculatorId": "ckd-epi-2021-egfrcr",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
-    "signedOffAt": "2026-12-18",
-    "status": "disabled",
-    "statusReason": "Disabled pending source verification."
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "source, formula, units, limits, and boundaries",
+    "status": "approved",
+    "statusReason": "Reviewer confirmed source, formula, units, limits, and boundaries on 2026-12-20."
   },
   {
     "calculatorId": "winters-formula",

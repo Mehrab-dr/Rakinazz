@@ -62,6 +62,7 @@
                   "glucose",
                   "urea",
                   "hba1c",
+                  "hba1cPercent",
                   "age",
                   "weight",
                   "height",

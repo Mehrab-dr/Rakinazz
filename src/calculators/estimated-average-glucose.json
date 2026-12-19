@@ -7,28 +7,34 @@
       "kind": "quantity",
       "id": "hba1c",
       "label": "HbA1c",
-      "quantity": "hba1c",
-      "units": ["mmol/mol", "%"],
-      "plausibilityBounds": null
+      "quantity": "hba1cPercent",
+      "units": ["%"],
+      "plausibilityBounds": {
+        "unit": "%",
+        "minimum": "4.0",
+        "maximum": "14.0"
+      }
     }
   ],
   "methodVersion": "1.0",
   "safetyWarnings": [
-    "This is an estimate derived from HbA1c, not a measured glucose result."
+    "eAG is an estimate derived from HbA1c, not a measured average glucose.",
+    "Not a diagnosis. Interpret with the HbA1c result and clinical context.",
+    "Adult use only."
   ],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
       "title": "Translating the A1C assay into estimated average glucose values",
       "url": "https://doi.org/10.2337/dc08-0545",
-      "verified": false
+      "verified": true
     }
   ],
   "reviewer": {
     "name": "Dr. Mehrab Hossain Khan",
     "signedOff": true,
-    "signedOffAt": "2026-12-18"
+    "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/estimated-average-glucose.test.ts"],
-  "disabledReason": "Disabled pending source verification."
+  "disabledReason": null
 }

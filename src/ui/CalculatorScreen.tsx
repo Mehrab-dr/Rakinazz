@@ -18,6 +18,19 @@ import {
   parseAdultBmiInput,
   type AdultBmiResult,
 } from "../engine/adultBmi";
+import {
+  calculateCkdEpi2021EgrCr,
+  formatEstimatedGfr,
+  parseCkdEpiAge,
+  parseCkdEpiCreatinine,
+  type EstimatedGfr,
+} from "../engine/ckdEpi2021";
+import {
+  calculateEstimatedAverageGlucose,
+  formatEstimatedAverageGlucose,
+  parseEstimatedAverageGlucoseInput,
+  type EstimatedAverageGlucose,
+} from "../engine/estimatedAverageGlucose";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -114,17 +127,23 @@ function CanonicalInputEcho({
 
 export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) {
   const bmiMode = calculator.id === "adult-bmi";
+  const ckdEpiMode = calculator.id === "ckd-epi-2021-egfrcr";
+  const eAgMode = calculator.id === "estimated-average-glucose";
   const [values, setValues] = useState<Record<string, string>>({});
   const [units, setUnits] = useState<Record<string, string>>(
     (): Record<string, string> =>
     bmiMode ? { weight: "kg", height: "cm" } : {},
   );
-  const [result, setResult] = useState<AdultBmiResult>();
+  const [bmiResult, setBmiResult] = useState<AdultBmiResult>();
+  const [egfrResult, setEgfrResult] = useState<EstimatedGfr>();
+  const [eAgResult, setEAgResult] = useState<EstimatedAverageGlucose>();
   const [calculationError, setCalculationError] = useState("");
 
   function updateValue(id: string, value: string) {
     setValues((previous) => ({ ...previous, [id]: value }));
-    setResult(undefined);
+    setBmiResult(undefined);
+    setEgfrResult(undefined);
+    setEAgResult(undefined);
     setCalculationError("");
   }
 
@@ -137,13 +156,83 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
     if (id === "height") {
       setValues((previous) => ({ ...previous, heightInches: "" }));
     }
-    setResult(undefined);
+    setBmiResult(undefined);
+    setEgfrResult(undefined);
+    setEAgResult(undefined);
     setCalculationError("");
   }
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!bmiMode) {
+    if (!bmiMode && !ckdEpiMode && !eAgMode) {
+      return;
+    }
+
+    if (ckdEpiMode) {
+      const creatinineValue = values.creatinine ?? "";
+      const creatinineUnit = units.creatinine ?? "";
+      const ageValue = values.age ?? "";
+      const ageUnit = units.age ?? "";
+      const selectedSex = values.sex ?? "";
+      if (
+        creatinineValue.length === 0 ||
+        (creatinineUnit !== "mg/dL" && creatinineUnit !== "umol/L") ||
+        ageValue.length === 0 ||
+        ageUnit !== "year" ||
+        (selectedSex !== "female" && selectedSex !== "male")
+      ) {
+        setCalculationError("Enter age and creatinine and select all units and sex.");
+        setEgfrResult(undefined);
+        return;
+      }
+      try {
+        parseCkdEpiCreatinine(creatinineValue);
+        parseCkdEpiAge(ageValue);
+        setEgfrResult(
+          calculateCkdEpi2021EgrCr({
+            creatinine: {
+              type: "creatinine",
+              value: creatinineValue,
+              unit: creatinineUnit,
+            },
+            age: { type: "age", value: ageValue, unit: "year" },
+            sex: selectedSex,
+          }),
+        );
+        setCalculationError("");
+      } catch (error) {
+        setEgfrResult(undefined);
+        setCalculationError(
+          error instanceof Error ? error.message : "Unable to calculate eGFR.",
+        );
+      }
+      return;
+    }
+
+    if (eAgMode) {
+      const hba1cValue = values.hba1c ?? "";
+      const hba1cUnit = units.hba1c ?? "";
+      if (hba1cValue.length === 0 || hba1cUnit !== "%") {
+        setCalculationError("Enter HbA1c and select the percent unit.");
+        setEAgResult(undefined);
+        return;
+      }
+      try {
+        parseEstimatedAverageGlucoseInput(hba1cValue);
+        setEAgResult(
+          calculateEstimatedAverageGlucose({
+            type: "hba1cPercent",
+            value: hba1cValue,
+            unit: "%",
+          }),
+        );
+        setCalculationError("");
+      } catch (error) {
+        setEAgResult(undefined);
+        setCalculationError(
+          error instanceof Error ? error.message : "Unable to calculate eAG.",
+        );
+      }
       return;
     }
 
@@ -165,7 +254,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           ? "Enter a weight and a height in feet and inches and select the units."
           : "Enter a weight and height and select both units.",
       );
-      setResult(undefined);
+      setBmiResult(undefined);
       return;
     }
     try {
@@ -190,10 +279,10 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                 unit: "m",
               },
             );
-      setResult(nextResult);
+      setBmiResult(nextResult);
       setCalculationError("");
     } catch (error) {
-      setResult(undefined);
+      setBmiResult(undefined);
       setCalculationError(
         error instanceof Error ? error.message : "Unable to calculate BMI.",
       );
@@ -213,6 +302,20 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           It is not a diagnosis. BMI may mislead with high muscle mass, oedema,
           pregnancy, or in people of different ethnic backgrounds.
           Interpret with clinical judgement.
+        </p>
+      )}
+      {ckdEpiMode && (
+        <p>
+          Adult use only (18 years and above). This result is an estimate, not a
+          diagnosis. Do not assign a CKD stage from this result alone; staging
+          requires persistence and albuminuria assessment.
+        </p>
+      )}
+      {eAgMode && (
+        <p>
+          eAG is an estimate derived from HbA1c, not a measured average glucose.
+          Not a diagnosis. Interpret with the HbA1c result and clinical context.
+          Adult use only.
         </p>
       )}
       <ul className="safety-warnings" aria-label="Safety warnings">
@@ -340,21 +443,53 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
             </fieldset>
           );
         })}
-        {bmiMode && <button type="submit">Calculate BMI</button>}
+        {(bmiMode || ckdEpiMode || eAgMode) && (
+          <button type="submit">
+            {bmiMode ? "Calculate BMI" : ckdEpiMode ? "Calculate eGFR" : "Calculate eAG"}
+          </button>
+        )}
       </form>
       {calculationError && (
         <p className="input-error" role="alert">{calculationError}</p>
       )}
-      {bmiMode && result && (
+      {bmiMode && bmiResult && (
         <div aria-live="polite">
           <p>WHO international cut-offs.</p>
           <p>
-            BMI: <output>{formatAdultBmiDisplay(result.value)} kg/m²</output>
+            BMI: <output>{formatAdultBmiDisplay(bmiResult.value)} kg/m²</output>
           </p>
-          <p>Category: {result.band}</p>
+          <p>Category: {bmiResult.band}</p>
           <p>
-            Canonical inputs: {result.weightKg.toString()} kg,
-            {" "}{result.heightCm.toString()} cm
+            Canonical inputs: {bmiResult.weightKg.toString()} kg,
+            {" "}{bmiResult.heightCm.toString()} cm
+          </p>
+        </div>
+      )}
+      {ckdEpiMode && egfrResult && (
+        <div aria-live="polite">
+          <p>
+            eGFR:{" "}
+            <output>
+              {formatEstimatedGfr(egfrResult.value)}{" "}
+              {egfrResult.unit}
+            </output>
+          </p>
+          <p>
+            Inputs: age {values.age} years; sex {values.sex}; serum creatinine{" "}
+            {values.creatinine} {resolveUnit("creatinine", units.creatinine).symbol}
+          </p>
+        </div>
+      )}
+      {eAgMode && eAgResult && (
+        <div aria-live="polite">
+          <p>HbA1c: {values.hba1c}%</p>
+          <p>
+            eAG:{" "}
+            <output>{formatEstimatedAverageGlucose(eAgResult.mgDl)} mg/dL</output>
+          </p>
+          <p>
+            eAG:{" "}
+            <output>{formatEstimatedAverageGlucose(eAgResult.mmolL)} mmol/L</output>
           </p>
         </div>
       )}
