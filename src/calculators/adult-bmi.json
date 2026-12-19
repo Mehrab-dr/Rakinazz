@@ -33,7 +33,7 @@
     "For adults only; this value is not a diagnosis.",
     "BMI does not distinguish fat mass from lean mass."
   ],
-  "status": "enabled",
+  "status": "disabled",
   "sources": [
     {
       "title": "WHO, Nutrition for a healthy life - WHO recommendations",
@@ -43,9 +43,9 @@
   ],
   "reviewer": {
     "name": "Dr. Mehrab Hossain Khan",
-    "signedOff": true,
+    "signedOff": false,
     "signedOffAt": "2026-12-19"
   },
   "testFiles": ["src/calculators/adult-bmi.test.ts"],
-  "disabledReason": null
+  "disabledReason": "Pending reviewer confirmation."
 }

@@ -12,6 +12,8 @@ import {
 } from "../registry/unitRegistry";
 import {
   calculateAdultBmi,
+  formatAdultBmiDisplay,
+  parseAdultBmiInput,
   type AdultBmiResult,
 } from "../engine/adultBmi";
 
@@ -20,7 +22,7 @@ interface CalculatorScreenProps {
   readonly onBack: () => void;
 }
 
-const decimalInputPattern = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i;
+const decimalInputPattern = /^\d+(?:\.\d+)?$/;
 
 function CanonicalInputEcho({
   input,
@@ -119,15 +121,11 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       setResult(undefined);
       return;
     }
-    if (!decimalInputPattern.test(weightValue) || !decimalInputPattern.test(heightValue)) {
-      setCalculationError("Enter a valid numeric weight and height.");
-      setResult(undefined);
-      return;
-    }
-
     try {
-      const weightKg = normalizeQuantity("weight", weightValue, weightUnit);
-      const heightCanonical = normalizeQuantity("height", heightValue, heightUnit);
+      const parsedWeight = parseAdultBmiInput(weightValue, "Weight");
+      const parsedHeight = parseAdultBmiInput(heightValue, "Height");
+      const weightKg = normalizeQuantity("weight", parsedWeight, weightUnit);
+      const heightCanonical = normalizeQuantity("height", parsedHeight, heightUnit);
       const nextResult = calculateAdultBmi(
         { type: "weight", value: weightKg.value, unit: "kg" },
         { type: "height", value: heightCanonical.value, unit: "m" },
@@ -152,7 +150,9 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       {bmiMode && (
         <p>
           Adult BMI only (18 years and over). It is not valid for children.
-          It does not show body composition and is not a diagnosis.
+          It is not a diagnosis. BMI may mislead with high muscle mass, oedema,
+          pregnancy, or in people of different ethnic backgrounds.
+          Interpret with clinical judgement.
         </p>
       )}
       <ul className="safety-warnings" aria-label="Safety warnings">
@@ -196,8 +196,8 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
               <label htmlFor={`${input.id}-value`}>Value</label>
               <input
                 id={`${input.id}-value`}
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 value={value}
                 onChange={(event) => updateValue(input.id, event.currentTarget.value)}
               />
@@ -255,7 +255,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
         <div aria-live="polite">
           <p>WHO international cut-offs.</p>
           <p>
-            BMI: <output>{result.value.toDecimalPlaces(1).toFixed(1)} kg/m²</output>
+            BMI: <output>{formatAdultBmiDisplay(result.value)} kg/m²</output>
           </p>
           <p>Category: {result.band}</p>
           <p>

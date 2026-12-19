@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   calculateAdultBmi,
   classifyAdultBmi,
+  formatAdultBmiDisplay,
+  parseAdultBmiInput,
 } from "../engine/adultBmi";
 import { convert } from "../registry/unitRegistry";
 
@@ -57,6 +59,32 @@ describe("adult BMI engine", () => {
     expect(classifyAdultBmi(new Decimal("32.5"))).toBe("Obesity class I");
     expect(classifyAdultBmi(new Decimal("37.5"))).toBe("Obesity class II");
     expect(classifyAdultBmi(new Decimal("45"))).toBe("Obesity class III");
+  });
+
+  it("truncates display to two decimal places without changing the band", () => {
+    const value = new Decimal("24.999");
+    expect(formatAdultBmiDisplay(value)).toBe("24.99");
+    expect(classifyAdultBmi(value)).toBe("Normal weight");
+  });
+
+  it("rejects unsupported weight and height formats", () => {
+    for (const value of [
+      "",
+      " ",
+      "70 ",
+      " 70",
+      "70kg",
+      "1,000",
+      "1e2",
+      "70.1.1",
+      "70.",
+      "-70",
+      "0",
+      "NaN",
+      "Infinity",
+    ]) {
+      expect(() => parseAdultBmiInput(value, "Weight")).toThrow();
+    }
   });
 
   it("round-trips lb and in through the conversion registry", () => {

@@ -19,6 +19,29 @@ export interface AdultBmiResult {
   readonly heightCm: Decimal;
 }
 
+export function formatAdultBmiDisplay(value: Decimal): string {
+  return value.toDecimalPlaces(2, Decimal.ROUND_DOWN).toFixed(2);
+}
+
+export function parseAdultBmiInput(
+  value: string,
+  label: "Weight" | "Height",
+): Decimal {
+  if (value.trim().length === 0) {
+    throw new RangeError(`${label} is required.`);
+  }
+  if (!/^\d+(?:\.\d+)?$/.test(value)) {
+    throw new RangeError(
+      `${label} must contain digits and at most one decimal point, with no commas, spaces, exponents, or trailing text.`,
+    );
+  }
+  const parsed = new CalculationDecimal(value);
+  if (!parsed.isFinite() || parsed.lessThanOrEqualTo(0)) {
+    throw new RangeError(`${label} must be greater than zero.`);
+  }
+  return parsed;
+}
+
 export function classifyAdultBmi(value: Decimal): AdultBmiBand {
   if (value.lessThan("18.5")) {
     return "Underweight";

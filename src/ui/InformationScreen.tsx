@@ -1,4 +1,5 @@
 import type { CalculatorDefinition } from "../registry/calculatorDefinition";
+import clinicalSources from "../../register/clinical-sources.json" with { type: "json" };
 
 interface InformationScreenProps {
   readonly calculators: readonly CalculatorDefinition[];
@@ -31,6 +32,23 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
               ) : (
                 <p>No sources have been registered.</p>
               )}
+              {calculator.id === "adult-bmi" &&
+                clinicalSources
+                  .filter((source) => source.id === "who-adult-bmi")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Citation: {source.citation}</p>
+                      <p>Supporting: {source.supporting}</p>
+                      <p>Retrieved: {source.retrievedAt}</p>
+                      <p>Verification: {source.verificationStatus}</p>
+                      <p>
+                        The WHO 2004 Expert Consultation retained these cut-offs as
+                        the international classification and described additional
+                        public-health action points (23.0, 27.5, 32.5, 37.5) for
+                        Asian populations.
+                      </p>
+                    </div>
+                  ))}
             </article>
           ))}
         </div>

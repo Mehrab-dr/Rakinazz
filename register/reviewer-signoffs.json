@@ -5,8 +5,8 @@
     "reviewerRole": "MBBS physician",
     "signedOffAt": "2026-12-19",
     "scopeReviewed": "source, bands, boundaries, plausibility limits",
-    "status": "approved",
-    "statusReason": "Reviewer approval recorded."
+    "status": "pending reviewer confirmation",
+    "statusReason": "Awaiting reviewer confirmation."
   },
   {
     "calculatorId": "estimated-average-glucose",
