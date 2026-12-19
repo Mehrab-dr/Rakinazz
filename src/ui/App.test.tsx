@@ -17,7 +17,8 @@ describe("App", () => {
     expect(markup).toContain("Body mass index (adult)");
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
-    expect(markup).not.toContain("Unavailable:");
+    expect(markup).toContain("Adult Glasgow Coma Scale");
+    expect(markup).toContain("Unavailable: Disabled pending source verification");
     expect(markup).not.toContain("Ready for offline use");
   });
 
@@ -33,6 +34,13 @@ describe("App", () => {
       "estimated-average-glucose",
       "estimated-due-date",
     ]);
+  });
+
+  it("keeps the adult GCS calculator disabled in the registry", () => {
+    expect(
+      calculatorDefinitions.find((calculator) => calculator.id === "adult-gcs")
+        ?.status,
+    ).toBe("disabled");
   });
 
   it("renders the EDD source on the Information screen", () => {

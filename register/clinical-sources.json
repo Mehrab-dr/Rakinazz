@@ -1,5 +1,15 @@
 [
   {
+    "id": "adult-gcs-1974",
+    "calculatorId": "adult-gcs",
+    "citation": "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale. Lancet. 1974;2(7872):81-84.",
+    "url": "https://doi.org/10.1016/S0140-6736(74)91639-0",
+    "reviewerName": null,
+    "reviewerDate": null,
+    "reviewStatus": "pending",
+    "verificationStatus": "Source record added; pending verification and reviewer sign-off."
+  },
+  {
     "id": "edd-calculation-methods",
     "citation": "Estimated date of delivery calculation methods",
     "supporting": "LMP: add 7 calendar days, then apply the 9-month-and-7-day method; optional cycle-length adjustment is (cycle length - 28) days for cycle lengths 21 to 35 days. IVF/ART: Day 5 blastocyst transfer, add 261 days; Day 3 embryo transfer, add 263 days.",
