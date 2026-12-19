@@ -9,7 +9,6 @@ import {
   formatEstimatedAverageGlucose,
   parseEstimatedAverageGlucoseInput,
 } from "../engine/estimatedAverageGlucose";
-import { convert } from "../registry/unitRegistry";
 import eAgDefinition from "./estimated-average-glucose.json" with { type: "json" };
 import { validateCalculatorDefinition } from "../registry/calculatorDefinition";
 
@@ -24,38 +23,22 @@ describe("estimated average glucose engine", () => {
     mgDl,
     mmolL,
   ) => {
-    const result = calculateEstimatedAverageGlucose({
-      type: "hba1cPercent",
-      value: hba1c,
-      unit: "%",
-    });
+    const result = calculateEstimatedAverageGlucose(hba1c);
 
     expect(formatEstimatedAverageGlucose(result.mgDl)).toBe(mgDl);
     expect(formatEstimatedAverageGlucose(result.mmolL)).toBe(mmolL);
     expect(result.hba1cPercent.equals(hba1c)).toBe(true);
   });
 
-  it("round-trips HbA1c percent through the central conversion registry", () => {
-    const canonical = convert(
-      { type: "hba1cPercent", value: "7.0", unit: "%" },
-      "%",
-    );
-    expect(canonical.value.toString()).toBe("7");
-  });
-
   it("increases as HbA1c increases", () => {
     fc.assert(
       fc.property(fc.integer({ min: 40, max: 139 }), (tenths) => {
-        const lower = calculateEstimatedAverageGlucose({
-          type: "hba1cPercent",
-          value: new Decimal(tenths).div(10),
-          unit: "%",
-        });
-        const upper = calculateEstimatedAverageGlucose({
-          type: "hba1cPercent",
-          value: new Decimal(tenths + 1).div(10),
-          unit: "%",
-        });
+        const lower = calculateEstimatedAverageGlucose(
+          new Decimal(tenths).div(10).toString(),
+        );
+        const upper = calculateEstimatedAverageGlucose(
+          new Decimal(tenths + 1).div(10).toString(),
+        );
 
         expect(upper.mgDl.greaterThan(lower.mgDl)).toBe(true);
       }),
@@ -65,11 +48,7 @@ describe("estimated average glucose engine", () => {
   it("accepts inclusive HbA1c limits and rejects values outside", () => {
     for (const value of ["4.0", "14.0"]) {
       expect(() =>
-        calculateEstimatedAverageGlucose({
-          type: "hba1cPercent",
-          value,
-          unit: "%",
-        }),
+        calculateEstimatedAverageGlucose(value),
       ).not.toThrow();
     }
     for (const value of ["3.9", "14.1"]) {
@@ -114,7 +93,8 @@ describe("estimated average glucose engine", () => {
     );
     expect(markup).toContain("not a measured average glucose");
     expect(markup).toContain("Interpret with the HbA1c result and clinical context.");
-    expect(markup).toContain('id="hba1c-unit" required=""');
+    expect(markup).toContain('<span aria-label="percent">%</span>');
+    expect(markup).not.toContain('id="hba1c-unit"');
     expect(markup).not.toContain("Nathan DM");
   });
 
@@ -126,11 +106,7 @@ describe("estimated average glucose engine", () => {
     };
     vi.stubGlobal("localStorage", storage);
 
-    const result = calculateEstimatedAverageGlucose({
-      type: "hba1cPercent",
-      value: "7.0",
-      unit: "%",
-    });
+    const result = calculateEstimatedAverageGlucose("7.0");
 
     expect(result.mgDl.isFinite()).toBe(true);
     expect(storage.values.size).toBe(0);

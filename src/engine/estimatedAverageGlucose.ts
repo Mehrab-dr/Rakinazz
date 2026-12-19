@@ -1,7 +1,4 @@
 import Decimal from "decimal.js";
-import {
-  type Quantity,
-} from "../registry/unitRegistry";
 
 const CalculationDecimal = Decimal.clone({ precision: 40 });
 
@@ -35,12 +32,9 @@ export function formatEstimatedAverageGlucose(value: Decimal): string {
 }
 
 export function calculateEstimatedAverageGlucose(
-  hba1c: Quantity<"hba1cPercent">,
+  hba1cValue: string,
 ): EstimatedAverageGlucose {
-  if (hba1c.unit !== "%") {
-    throw new TypeError("Select HbA1c in percent (%).");
-  }
-  const hba1cPercent = parseEstimatedAverageGlucoseInput(hba1c.value.toString());
+  const hba1cPercent = parseEstimatedAverageGlucoseInput(hba1cValue);
 
   const mgDl = hba1cPercent.times("28.7").minus("46.7");
   const mmolL = mgDl.div("18.0182");
