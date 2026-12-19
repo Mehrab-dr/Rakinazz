@@ -33,7 +33,7 @@
     "Adult BMI only (18 years and over). Not valid for children. Not a diagnosis.",
     "BMI may mislead with high muscle mass, oedema, pregnancy, or in people of different ethnic backgrounds. Interpret with clinical judgement."
   ],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
       "title": "WHO, Nutrition for a healthy life - WHO recommendations",
@@ -43,9 +43,9 @@
   ],
   "reviewer": {
     "name": "Dr. Mehrab Hossain Khan",
-    "signedOff": false,
-    "signedOffAt": "2026-12-19"
+    "signedOff": true,
+    "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/adult-bmi.test.ts"],
-  "disabledReason": "Pending reviewer confirmation."
+  "disabledReason": null
 }

@@ -16,6 +16,12 @@ import {
 import { convert } from "../registry/unitRegistry";
 import adultBmiDefinition from "./adult-bmi.json" with { type: "json" };
 import { validateCalculatorDefinition } from "../registry/calculatorDefinition";
+import { calculatorDefinitions } from "../registry/calculatorCatalog";
+import {
+  releaseGateFailures,
+  type RegisteredReviewerSignoff,
+} from "../registry/releaseGate";
+import reviewerSignoffs from "../../register/reviewer-signoffs.json" with { type: "json" };
 
 describe("adult BMI engine", () => {
   it("calculates BMI from canonical kg and metre inputs", () => {
@@ -168,17 +174,46 @@ describe("adult BMI engine", () => {
     ).toThrow("Height must be between 50 and 275 cm, inclusive.");
   });
 
-  it("validates the BMI definition against the calculator schema and keeps it disabled", () => {
+  it("validates the enabled BMI definition against the calculator schema", () => {
     const definition = validateCalculatorDefinition(
       adultBmiDefinition,
       "src/calculators/adult-bmi.json",
     );
-    expect(definition.status).toBe("disabled");
+    expect(definition.status).toBe("enabled");
     const heightInput = definition.inputs.find((input) => input.id === "height");
     expect(heightInput?.kind).toBe("quantity");
     if (heightInput?.kind === "quantity") {
       expect(heightInput.units).toContain("ft");
     }
+  });
+
+  it("passes the release gate with the registered BMI reviewer confirmation", () => {
+    const definition = validateCalculatorDefinition(
+      adultBmiDefinition,
+      "src/calculators/adult-bmi.json",
+    );
+    const signoffs: RegisteredReviewerSignoff[] = reviewerSignoffs.map(
+      ({ calculatorId, reviewerName, signedOffAt }) => ({
+        calculatorId,
+        reviewerName,
+        signedOffAt,
+      }),
+    );
+
+    expect(releaseGateFailures(definition, () => true, signoffs)).toEqual([]);
+    expect(signoffs).toContainEqual({
+      calculatorId: "adult-bmi",
+      reviewerName: "Dr. Mehrab Hossain Khan",
+      signedOffAt: "2026-12-20",
+    });
+  });
+
+  it("enables adult BMI only", () => {
+    expect(
+      calculatorDefinitions
+        .filter((calculator) => calculator.status === "enabled")
+        .map((calculator) => calculator.id),
+    ).toEqual(["adult-bmi"]);
   });
 
   it("renders explicit SI defaults, conventional units, and BMI safety wording without a citation", () => {
