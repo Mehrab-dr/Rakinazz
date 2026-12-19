@@ -211,21 +211,14 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
 
     if (eAgMode) {
       const hba1cValue = values.hba1c ?? "";
-      const hba1cUnit = units.hba1c ?? "";
-      if (hba1cValue.length === 0 || hba1cUnit !== "%") {
-        setCalculationError("Enter HbA1c and select the percent unit.");
+      if (hba1cValue.length === 0) {
+        setCalculationError("Enter HbA1c in percent.");
         setEAgResult(undefined);
         return;
       }
       try {
         parseEstimatedAverageGlucoseInput(hba1cValue);
-        setEAgResult(
-          calculateEstimatedAverageGlucose({
-            type: "hba1cPercent",
-            value: hba1cValue,
-            unit: "%",
-          }),
-        );
+        setEAgResult(calculateEstimatedAverageGlucose(hba1cValue));
         setCalculationError("");
       } catch (error) {
         setEAgResult(undefined);
@@ -353,6 +346,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
 
           const value = values[input.id] ?? "";
           const unit = units[input.id] ?? "";
+          const fixedPercent = eAgMode && input.id === "hba1c";
           return (
             <fieldset className="calculator-input" key={input.id}>
               <legend>{input.label}</legend>
@@ -366,24 +360,30 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                 value={value}
                 onChange={(event) => updateValue(input.id, event.currentTarget.value)}
               />
-              <label htmlFor={`${input.id}-unit`}>Unit</label>
-              <select
-                id={`${input.id}-unit`}
-                value={unit}
-                required
-                onChange={(event) => updateUnit(input.id, event.currentTarget.value)}
-              >
-                <option value="" disabled>
-                  Select a unit
-                </option>
-                {input.units.map((unitId) => (
-                  <option value={unitId} key={unitId}>
-                    {bmiMode && input.id === "height" && unitId === "ft"
-                      ? "ft + in"
-                      : resolveUnit(input.quantity, unitId).symbol}
-                  </option>
-                ))}
-              </select>
+              {fixedPercent ? (
+                <span aria-label="percent">%</span>
+              ) : (
+                <>
+                  <label htmlFor={`${input.id}-unit`}>Unit</label>
+                  <select
+                    id={`${input.id}-unit`}
+                    value={unit}
+                    required
+                    onChange={(event) => updateUnit(input.id, event.currentTarget.value)}
+                  >
+                    <option value="" disabled>
+                      Select a unit
+                    </option>
+                    {input.units.map((unitId) => (
+                      <option value={unitId} key={unitId}>
+                        {bmiMode && input.id === "height" && unitId === "ft"
+                          ? "ft + in"
+                          : resolveUnit(input.quantity, unitId).symbol}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
               {bmiMode && input.id === "height" && unit === "ft" && (
                 <>
                   <label htmlFor="height-inches-value">Inches</label>
@@ -412,14 +412,16 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
                   </select>
                 </>
               )}
-              <CanonicalInputEcho
-                input={input}
-                value={value}
-                unit={unit}
-                bmiMode={bmiMode}
-                additionalValue={values.heightInches ?? ""}
-                additionalUnit={units.heightInches ?? ""}
-              />
+              {!fixedPercent && (
+                <CanonicalInputEcho
+                  input={input}
+                  value={value}
+                  unit={unit}
+                  bmiMode={bmiMode}
+                  additionalValue={values.heightInches ?? ""}
+                  additionalUnit={units.heightInches ?? ""}
+                />
+              )}
               {input.plausibilityBounds?.minimum !== undefined && (
                 <p className="plausibility-bound">
                   Minimum: {bmiMode && input.quantity === "height"
