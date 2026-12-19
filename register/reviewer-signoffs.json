@@ -3,9 +3,10 @@
     "calculatorId": "adult-bmi",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
-    "signedOffAt": "2026-12-18",
-    "status": "disabled",
-    "statusReason": "Disabled pending source verification."
+    "signedOffAt": "2026-12-19",
+    "scopeReviewed": "source, bands, boundaries, plausibility limits",
+    "status": "pending reviewer confirmation",
+    "statusReason": "Awaiting reviewer confirmation."
   },
   {
     "calculatorId": "estimated-average-glucose",

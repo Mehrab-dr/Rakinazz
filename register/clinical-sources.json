@@ -1,0 +1,10 @@
+[
+  {
+    "id": "who-adult-bmi",
+    "citation": "WHO, Nutrition for a healthy life - WHO recommendations (WHO Europe fact sheet), published 2025-07-18.",
+    "supporting": "WHO Expert Consultation, Lancet 2004;363:157-163, which retained these cut-offs as the international classification.",
+    "url": "https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index",
+    "retrievedAt": "2026-12-19",
+    "verificationStatus": "verified against the WHO fact sheet"
+  }
+]
