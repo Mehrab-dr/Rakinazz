@@ -291,6 +291,7 @@ describe("EDD definition and release gate", () => {
         .map((calculator) => calculator.id)
         .sort(),
     ).toEqual([
+      "adult-abg",
       "adult-bmi",
       "adult-gcs",
       "ckd-epi-2021-egfrcr",
