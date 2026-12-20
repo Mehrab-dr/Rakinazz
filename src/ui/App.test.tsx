@@ -19,6 +19,7 @@ describe("App", () => {
     expect(markup).toContain("Estimated date of delivery (EDD)");
     expect(markup).toContain("Adult Glasgow Coma Scale");
     expect(markup).toContain("Adult arterial blood gas (ABG)");
+    expect(markup).toContain("Serum Osmolality");
     expect(markup).not.toContain("Ready for offline use");
   });
 
@@ -50,6 +51,15 @@ describe("App", () => {
       calculatorDefinitions.find((calculator) => calculator.id === "adult-abg")
         ?.status,
     ).toBe("enabled");
+  });
+
+  it("keeps serum osmolality unavailable pending review", () => {
+    const definition = calculatorDefinitions.find(
+      (calculator) => calculator.id === "serum-osmolality",
+    );
+    expect(definition?.status).toBe("disabled");
+    expect(definition?.reviewer.name).toBe("Pending named reviewer");
+    expect(definition?.reviewer.signedOff).toBe(false);
   });
 
   it("renders the EDD source on the Information screen", () => {

@@ -162,7 +162,9 @@ select:focus-visible {
 }
 
 .adult-abg-form,
-.adult-abg-results {
+.adult-abg-results,
+.serum-osmolality-form,
+.serum-osmolality-results {
   display: grid;
   gap: 0.75rem;
 }
@@ -175,7 +177,9 @@ select:focus-visible {
 }
 
 .adult-abg-results h3,
-.adult-abg-results p {
+.adult-abg-results p,
+.serum-osmolality-results h3,
+.serum-osmolality-results p {
   margin-block: 0.25rem;
 }
 

@@ -101,7 +101,12 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                       </p>
                       <p>Review date: {source.reviewDate}</p>
                       <p>Review status: {source.reviewStatus}</p>
-                      <p>Clinical scope: {source.clinicalScope?.join(" ")}</p>
+                      <p>
+                        Clinical scope:{" "}
+                        {Array.isArray(source.clinicalScope)
+                          ? source.clinicalScope.join(" ")
+                          : source.clinicalScope}
+                      </p>
                       <p>Inputs: {source.inputs?.join("; ")}</p>
                       <p>Reference ranges: {source.referenceRanges?.join("; ")}</p>
                       <p>Formulas: {source.formulas?.join(" ")}</p>
@@ -116,6 +121,34 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                       <p>Safety requirements: {source.safetyRequirements?.join(" ")}</p>
                       <p>{source.laboratoryRangeNote}</p>
                       <p>{source.verificationStatus}</p>
+                    </div>
+                  ))}
+              {calculator.id === "serum-osmolality" &&
+                clinicalSources
+                  .filter((source) => source.id === "serum-osmolality-review")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Review record: {source.calculatorName}</p>
+                      <p>Calculator version: {source.calculatorVersion}</p>
+                      <p>Reviewer: {source.reviewerName || "Pending named reviewer"}</p>
+                      <p>Review date: {source.reviewDate || "Not reviewed"}</p>
+                      <p>Review status: {source.reviewStatus}</p>
+                      <p>
+                        Clinical scope:{" "}
+                        {source.clinicalScope?.toString()}
+                      </p>
+                      <p>Formula: {source.formula}</p>
+                      <p>Units: {source.units}</p>
+                      <p>Usual reference range: {source.usualReferenceRange}</p>
+                      <p>Osmolal gap: {source.osmolalGap}</p>
+                      <ul>
+                        {source.sources?.map((reviewSource) => (
+                          <li key={reviewSource.topic}>
+                            {reviewSource.topic}: {reviewSource.details}
+                          </li>
+                        ))}
+                      </ul>
+                      <p>{source.laboratoryRangeNote}</p>
                     </div>
                   ))}
               {calculator.id === "estimated-due-date" &&

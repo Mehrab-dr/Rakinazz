@@ -44,6 +44,7 @@ import {
   type AdultGcsResult,
 } from "../engine/adultGcs";
 import { AdultAbgCalculatorForm } from "./AdultAbgCalculatorForm";
+import { SerumOsmolalityCalculatorForm } from "./SerumOsmolalityCalculatorForm";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -145,6 +146,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const eddMode = calculator.id === "estimated-due-date";
   const gcsMode = calculator.id === "adult-gcs";
   const abgMode = calculator.id === "adult-abg";
+  const serumOsmolalityMode = calculator.id === "serum-osmolality";
   const datingMethodInput = calculator.inputs.find(
     (input): input is ChoiceCalculatorInputDefinition =>
       input.id === "dating-method" && input.kind === "choice",
@@ -402,7 +404,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           Adult use only.
         </p>
       )}
-      {!abgMode && (
+      {!abgMode && !serumOsmolalityMode && (
         <ul className="safety-warnings" aria-label="Safety warnings">
           {calculator.safetyWarnings.map((warning) => (
             <li key={warning}>{warning}</li>
@@ -422,6 +424,8 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
       )}
       {abgMode ? (
         <AdultAbgCalculatorForm calculator={calculator} />
+      ) : serumOsmolalityMode ? (
+        <SerumOsmolalityCalculatorForm />
       ) : (
       <form onSubmit={calculate} noValidate={eddMode}>
         {eddMode && (

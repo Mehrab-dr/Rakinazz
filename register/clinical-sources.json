@@ -1,5 +1,30 @@
 [
   {
+    "id": "serum-osmolality-review",
+    "calculatorId": "serum-osmolality",
+    "calculatorName": "Serum Osmolality",
+    "calculatorVersion": "1.0.0",
+    "reviewerName": "",
+    "reviewDate": "",
+    "reviewStatus": "pending",
+    "clinicalScope": "Adult calculated serum osmolality with optional osmolal gap.",
+    "formula": "Calculated osmolality = (2 × sodium) + (glucose ÷ 18) + (BUN ÷ 2.8).",
+    "units": "Sodium mmol/L; glucose mg/dL; BUN mg/dL.",
+    "usualReferenceRange": "275–295 mOsm/kg.",
+    "osmolalGap": "Measured osmolality - calculated osmolality.",
+    "sources": [
+      {
+        "topic": "Calculated serum osmolality formula",
+        "details": "Calculated serum osmolality formula using sodium, glucose, and BUN."
+      },
+      {
+        "topic": "Usual adult reference range",
+        "details": "Usual adult reference range of 275-295 mOsm/kg."
+      }
+    ],
+    "laboratoryRangeNote": "The reporting laboratory's reference range takes precedence."
+  },
+  {
     "id": "adult-gcs-1974",
     "calculatorId": "adult-gcs",
     "citation": "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale. Lancet. 1974;2(7872):81-84.",

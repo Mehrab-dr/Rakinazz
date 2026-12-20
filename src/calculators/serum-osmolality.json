@@ -1,0 +1,61 @@
+{
+  "id": "serum-osmolality",
+  "name": "Serum Osmolality",
+  "category": "Laboratory calculations",
+  "inputs": [
+    {
+      "kind": "text",
+      "id": "sodium",
+      "label": "Sodium (mmol/L)",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "glucose",
+      "label": "Glucose (mg/dL)",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "bun",
+      "label": "BUN (mg/dL)",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "measured-osmolality",
+      "label": "Measured osmolality (mOsm/kg)",
+      "inputMode": "numeric",
+      "required": false
+    }
+  ],
+  "methodVersion": "1.0.0",
+  "safetyWarnings": [
+    "This tool calculates serum osmolality from routine laboratory values. It does not establish a diagnosis or guide treatment.",
+    "A normal calculated osmolality does not exclude an unmeasured osmole.",
+    "Clinical inputs are temporary and are not stored."
+  ],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "Calculated serum osmolality formula using sodium, glucose, and BUN.",
+      "url": "register/clinical-sources.json (serum-osmolality-review)",
+      "verified": false
+    },
+    {
+      "title": "Usual adult reference range of 275–295 mOsm/kg.",
+      "url": "register/clinical-sources.json (serum-osmolality-review)",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Pending named reviewer",
+    "signedOff": false,
+    "signedOffAt": null
+  },
+  "testFiles": ["src/calculators/serum-osmolality.test.ts"],
+  "disabledReason": "Disabled pending clinical source verification and named reviewer sign-off."
+}
