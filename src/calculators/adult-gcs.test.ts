@@ -193,7 +193,7 @@ describe("adult GCS definition, screen, and source record", () => {
     ).toBe("disabled");
   });
 
-  it("shows the full citation and pending reviewer fields on Information", () => {
+  it("shows the full citation and approved reviewer fields on Information", () => {
     const definition = validateCalculatorDefinition(
       gcsDefinition,
       "src/calculators/adult-gcs.json",
@@ -205,9 +205,9 @@ describe("adult GCS definition, screen, and source record", () => {
       calculatorId: "adult-gcs",
       citation:
         "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale. Lancet. 1974;2(7872):81-84.",
-      reviewerName: null,
-      reviewerDate: null,
-      reviewStatus: "pending",
+      reviewerName: "Dr. Mehrab Hossain Khan",
+      reviewerDate: "2026-12-20",
+      reviewStatus: "approved",
     });
 
     const markup = renderToStaticMarkup(
@@ -215,9 +215,9 @@ describe("adult GCS definition, screen, and source record", () => {
     );
     expect(markup).toContain("Teasdale G, Jennett B.");
     expect(markup).toContain("10.1016/S0140-6736(74)91639-0");
-    expect(markup).toContain("Reviewer: Not assigned");
-    expect(markup).toContain("Review date: Not reviewed");
-    expect(markup).toContain("Review status: pending");
+    expect(markup).toContain("Reviewer: Dr. Mehrab Hossain Khan");
+    expect(markup).toContain("Review date: 2026-12-20");
+    expect(markup).toContain("Review status: approved");
   });
 
   it("does not persist GCS inputs or results", () => {

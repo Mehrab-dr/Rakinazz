@@ -36,6 +36,15 @@
     "statusReason": "Reviewer confirmed source, formula, units, limits, and boundaries on 2026-12-20."
   },
   {
+    "calculatorId": "adult-gcs",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "Adult GCS response options, total score, validation, and screen text",
+    "status": "approved",
+    "statusReason": "Clinical review approved enablement on 2026-12-20."
+  },
+  {
     "calculatorId": "winters-formula",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
