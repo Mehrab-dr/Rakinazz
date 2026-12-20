@@ -434,18 +434,18 @@ describe("adult ABG definition and UI", () => {
     );
   });
 
-  it("keeps the calculator disabled until a separate production enablement change", () => {
+  it("enables the calculator after completed clinical review and source verification", () => {
     const definition = validateCalculatorDefinition(
       abgDefinition,
       "src/calculators/adult-abg.json",
     );
-    expect(definition.status).toBe("disabled");
+    expect(definition.status).toBe("enabled");
     expect(definition.reviewer.name).toBe("Dr. Mehrab Hossain Khan");
     expect(definition.reviewer.signedOff).toBe(true);
     expect(definition.sources.every((source) => source.verified)).toBe(true);
     expect(
       calculatorDefinitions.find(({ id }) => id === "adult-abg")?.status,
-    ).toBe("disabled");
+    ).toBe("enabled");
   });
 
   it("renders labelled fields without unit selectors and includes the required safety notes", () => {

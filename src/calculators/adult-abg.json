@@ -52,7 +52,7 @@
     "A normal pH does not exclude a mixed acid-base disorder.",
     "Not validated for venous blood gases, pediatric patients, or fetal blood."
   ],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
       "title": "ABG reference ranges: pH 7.35-7.45, PaCO2 35-45 mmHg, HCO3 22-26 mmol/L.",
@@ -81,5 +81,5 @@
     "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/adult-abg.test.ts"],
-  "disabledReason": "Disabled pending a separate production enablement change."
+  "disabledReason": null
 }
