@@ -47,14 +47,14 @@
     {
       "title": "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale.",
       "url": "https://doi.org/10.1016/S0140-6736(74)91639-0",
-      "verified": false
+      "verified": true
     }
   ],
   "reviewer": {
-    "name": "Pending reviewer",
-    "signedOff": false,
-    "signedOffAt": null
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/adult-gcs.test.ts"],
-  "disabledReason": "Disabled pending source verification and named reviewer sign-off."
+  "disabledReason": "Disabled pending explicit enablement."
 }

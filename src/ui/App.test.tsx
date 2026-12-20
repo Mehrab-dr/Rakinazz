@@ -18,7 +18,7 @@ describe("App", () => {
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
     expect(markup).toContain("Adult Glasgow Coma Scale");
-    expect(markup).toContain("Unavailable: Disabled pending source verification");
+    expect(markup).toContain("Unavailable: Disabled pending explicit enablement.");
     expect(markup).not.toContain("Ready for offline use");
   });
 
