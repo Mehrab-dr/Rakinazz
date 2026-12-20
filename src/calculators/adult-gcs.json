@@ -42,7 +42,7 @@
   ],
   "methodVersion": "Glasgow Coma Scale (1974)",
   "safetyWarnings": ["Adult use only."],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
       "title": "Teasdale G, Jennett B. Assessment of coma and impaired consciousness: a practical scale.",
@@ -56,5 +56,5 @@
     "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/adult-gcs.test.ts"],
-  "disabledReason": "Disabled pending explicit enablement."
+  "disabledReason": null
 }

@@ -124,14 +124,14 @@ describe("adult GCS calculation", () => {
 });
 
 describe("adult GCS definition, screen, and source record", () => {
-  it("is registered as disabled and requires all three selections", () => {
+  it("is enabled and requires all three selections", () => {
     const definition = validateCalculatorDefinition(
       gcsDefinition,
       "src/calculators/adult-gcs.json",
     );
     expect(definition.id).toBe("adult-gcs");
-    expect(definition.status).toBe("disabled");
-    expect(definition.disabledReason).toBeTruthy();
+    expect(definition.status).toBe("enabled");
+    expect(definition.disabledReason).toBeNull();
     expect(definition.inputs).toMatchObject([
       {
         id: "eye-opening",
@@ -187,10 +187,10 @@ describe("adult GCS definition, screen, and source record", () => {
     expect(markup).not.toContain("Total:");
   });
 
-  it("keeps GCS disabled in the application calculator catalog", () => {
+  it("enables GCS in the application calculator catalog", () => {
     expect(
       calculatorDefinitions.find(({ id }) => id === "adult-gcs")?.status,
-    ).toBe("disabled");
+    ).toBe("enabled");
   });
 
   it("shows the full citation and approved reviewer fields on Information", () => {

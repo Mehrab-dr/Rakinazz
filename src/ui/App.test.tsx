@@ -18,11 +18,11 @@ describe("App", () => {
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
     expect(markup).toContain("Adult Glasgow Coma Scale");
-    expect(markup).toContain("Unavailable: Disabled pending explicit enablement.");
+    expect(markup).not.toContain("Unavailable");
     expect(markup).not.toContain("Ready for offline use");
   });
 
-  it("enables EDD after the clinical review and source verification", () => {
+  it("enables calculators after clinical review and source verification", () => {
     expect(
       calculatorDefinitions
         .filter((calculator) => calculator.status === "enabled")
@@ -30,17 +30,18 @@ describe("App", () => {
         .sort(),
     ).toEqual([
       "adult-bmi",
+      "adult-gcs",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
       "estimated-due-date",
     ]);
   });
 
-  it("keeps the adult GCS calculator disabled in the registry", () => {
+  it("keeps the adult GCS calculator enabled in the registry", () => {
     expect(
       calculatorDefinitions.find((calculator) => calculator.id === "adult-gcs")
         ?.status,
-    ).toBe("disabled");
+    ).toBe("enabled");
   });
 
   it("renders the EDD source on the Information screen", () => {
