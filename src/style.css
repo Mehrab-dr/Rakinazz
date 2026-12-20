@@ -161,6 +161,24 @@ select:focus-visible {
   color: #a00000;
 }
 
+.adult-abg-form,
+.adult-abg-results {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.adult-abg-results {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #d5dce2;
+  border-radius: 0.5rem;
+}
+
+.adult-abg-results h3,
+.adult-abg-results p {
+  margin-block: 0.25rem;
+}
+
 .information-list article {
   overflow-wrap: anywhere;
 }

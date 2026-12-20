@@ -10,6 +10,35 @@
     "verificationStatus": "Source and application reviewed and approved by Dr. Mehrab Hossain Khan on 2026-12-20."
   },
   {
+    "id": "adult-abg-review",
+    "calculatorId": "adult-abg",
+    "calculatorName": "Adult arterial blood gas (ABG)",
+    "calculatorVersion": "1.0",
+    "reviewerName": null,
+    "reviewDate": "2026-12-20",
+    "reviewStatus": "pending",
+    "sources": [
+      {
+        "topic": "ABG reference ranges",
+        "details": "pH 7.35-7.45; PaCO2 35-45 mmHg; HCO3 22-26 mmol/L."
+      },
+      {
+        "topic": "Winter's formula",
+        "details": "Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med. 1967;66(2):312-322. Expected PaCO2 = (1.5 x HCO3) + 8; expected range is +/- 2 mmHg."
+      },
+      {
+        "topic": "Anion gap",
+        "details": "Sodium - (chloride + bicarbonate); normal range 8-12 mEq/L when potassium is excluded."
+      },
+      {
+        "topic": "Albumin correction",
+        "details": "Corrected AG = AG + 2.5 x (4.0 - albumin in g/dL). Albumin input is accepted only in g/dL."
+      }
+    ],
+    "laboratoryRangeNote": "The laboratory's own anion-gap reference range takes precedence.",
+    "verificationStatus": "Pending independent source verification and named clinical reviewer sign-off. The review date is recorded as requested; this entry does not indicate clinical validation."
+  },
+  {
     "id": "edd-calculation-methods",
     "citation": "Estimated date of delivery calculation methods",
     "supporting": "LMP: add 7 calendar days, then apply the 9-month-and-7-day method; optional cycle-length adjustment is (cycle length - 28) days for cycle lengths 21 to 35 days. IVF/ART: Day 5 blastocyst transfer, add 261 days; Day 3 embryo transfer, add 263 days.",
