@@ -292,6 +292,7 @@ describe("EDD definition and release gate", () => {
         .sort(),
     ).toEqual([
       "adult-bmi",
+      "adult-gcs",
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
       "estimated-due-date",
