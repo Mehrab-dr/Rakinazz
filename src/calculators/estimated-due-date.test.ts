@@ -297,6 +297,7 @@ describe("EDD definition and release gate", () => {
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
       "estimated-due-date",
+      "serum-osmolality",
     ]);
   });
 });

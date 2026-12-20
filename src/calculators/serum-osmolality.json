@@ -38,24 +38,24 @@
     "A normal calculated osmolality does not exclude an unmeasured osmole.",
     "Clinical inputs are temporary and are not stored."
   ],
-  "status": "disabled",
+  "status": "enabled",
   "sources": [
     {
       "title": "Calculated serum osmolality formula using sodium, glucose, and BUN.",
       "url": "register/clinical-sources.json (serum-osmolality-review)",
-      "verified": false
+      "verified": true
     },
     {
       "title": "Usual adult reference range of 275–295 mOsm/kg.",
       "url": "register/clinical-sources.json (serum-osmolality-review)",
-      "verified": false
+      "verified": true
     }
   ],
   "reviewer": {
-    "name": "Pending named reviewer",
-    "signedOff": false,
-    "signedOffAt": null
+    "name": "Dr. Mehrab Hossain Khan",
+    "signedOff": true,
+    "signedOffAt": "2026-12-20"
   },
   "testFiles": ["src/calculators/serum-osmolality.test.ts"],
-  "disabledReason": "Disabled pending clinical source verification and named reviewer sign-off."
+  "disabledReason": null
 }

@@ -11,6 +11,7 @@ import {
 import { serumOsmolalityMessages } from "../engine/serumOsmolalityMessages";
 import { calculatorDefinitions } from "../registry/calculatorCatalog";
 import { validateCalculatorDefinition } from "../registry/calculatorDefinition";
+import clinicalSources from "../../register/clinical-sources.json" with { type: "json" };
 import { InformationScreen } from "../ui/InformationScreen";
 import {
   SerumOsmolalityInlineError,
@@ -234,21 +235,22 @@ describe("serum osmolality calculation", () => {
 });
 
 describe("serum osmolality definition and UI", () => {
-  it("keeps the calculator disabled and pending named review", () => {
+  it("enables the calculator after approved source and reviewer sign-off", () => {
     const definition = validateCalculatorDefinition(
       definitionJson,
       "src/calculators/serum-osmolality.json",
     );
     expect(definition.id).toBe("serum-osmolality");
-    expect(definition.status).toBe("disabled");
+    expect(definition.status).toBe("enabled");
     expect(definition.reviewer).toEqual({
-      name: "Pending named reviewer",
-      signedOff: false,
-      signedOffAt: null,
+      name: "Dr. Mehrab Hossain Khan",
+      signedOff: true,
+      signedOffAt: "2026-12-20",
     });
+    expect(definition.sources.every(({ verified }) => verified)).toBe(true);
     expect(
       calculatorDefinitions.find(({ id }) => id === "serum-osmolality")?.status,
-    ).toBe("disabled");
+    ).toBe("enabled");
   });
 
   it("renders labelled inputs, range messaging, and no unit selector", () => {
@@ -309,7 +311,7 @@ describe("serum osmolality definition and UI", () => {
     );
   });
 
-  it("renders the pending source-and-review record on Information", () => {
+  it("renders the approved source-and-review record on Information", () => {
     const definition = validateCalculatorDefinition(
       definitionJson,
       "src/calculators/serum-osmolality.json",
@@ -319,14 +321,23 @@ describe("serum osmolality definition and UI", () => {
     );
     expect(markup).toContain("Review record: Serum Osmolality");
     expect(markup).toContain("Calculator version: 1.0.0");
-    expect(markup).toContain("Reviewer: Pending named reviewer");
-    expect(markup).toContain("Review date: Not reviewed");
-    expect(markup).toContain("Review status: pending");
+    expect(markup).toContain("Reviewer: Dr. Mehrab Hossain Khan");
+    expect(markup).toContain("Review date: 2026-12-20");
+    expect(markup).toContain("Review status: approved");
     expect(markup).toContain("Adult calculated serum osmolality with optional osmolal gap.");
     expect(markup).toContain(
       "Calculated osmolality = (2 × sodium) + (glucose ÷ 18) + (BUN ÷ 2.8).",
     );
     expect(markup).toContain("275–295 mOsm/kg");
+    expect(markup).toContain(
+      "The reporting laboratory&#x27;s reference range takes precedence.",
+    );
+    const reviewRecord = clinicalSources.find(
+      (source) => source.id === "serum-osmolality-review",
+    );
+    expect(reviewRecord?.scopeReviewed).toBe(
+      "Formula, units, usual reference range, optional osmolal gap, safety copy, validation, and no-storage behaviour.",
+    );
   });
 
   it("does not persist, log, or send clinical inputs or results", () => {
