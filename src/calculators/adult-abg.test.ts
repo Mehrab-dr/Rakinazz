@@ -12,6 +12,7 @@ import {
 import { adultAbgMessages } from "../engine/adultAbgMessages";
 import { calculatorDefinitions } from "../registry/calculatorCatalog";
 import { validateCalculatorDefinition } from "../registry/calculatorDefinition";
+import { AdultAbgResultPanel } from "../ui/AdultAbgCalculatorForm";
 import { CalculatorScreen } from "../ui/CalculatorScreen";
 import { InformationScreen } from "../ui/InformationScreen";
 import abgDefinition from "./adult-abg.json" with { type: "json" };
@@ -27,6 +28,20 @@ const normalInput: AdultAbgInput = {
 
 function calculate(input: Partial<AdultAbgInput> = {}) {
   return calculateAdultAbg({ ...normalInput, ...input });
+}
+
+function renderResult(input: Partial<AdultAbgInput> = {}): string {
+  const result = calculate(input);
+  if (result.kind !== "valid") {
+    throw new Error("Test input should produce a valid ABG result.");
+  }
+  return renderToStaticMarkup(
+    createElement(AdultAbgResultPanel, { result }),
+  );
+}
+
+function renderedText(text: string): string {
+  return text.replaceAll("'", "&#x27;");
 }
 
 describe("adult ABG calculation", () => {
@@ -408,14 +423,26 @@ describe("adult ABG calculation", () => {
 });
 
 describe("adult ABG definition and UI", () => {
-  it("keeps the calculator disabled pending source verification and review", () => {
+  it("keeps all four safety sentences exact, with the anion-gap sentence separate", () => {
+    expect(adultAbgMessages.safetyNotes).toEqual([
+      "This tool supports interpretation of arterial blood gas values. It does not establish a diagnosis or guide treatment.",
+      "A normal pH does not exclude a mixed acid-base disorder.",
+      "Not validated for venous blood gases, pediatric patients, or fetal blood.",
+    ]);
+    expect(adultAbgMessages.anionGapSafetyNote).toBe(
+      "Anion gap interpretation depends on the laboratory's reference range and the patient's albumin. It does not identify the cause of a metabolic acidosis or guide treatment.",
+    );
+  });
+
+  it("keeps the calculator disabled until a separate production enablement change", () => {
     const definition = validateCalculatorDefinition(
       abgDefinition,
       "src/calculators/adult-abg.json",
     );
     expect(definition.status).toBe("disabled");
-    expect(definition.reviewer.signedOff).toBe(false);
-    expect(definition.sources.every((source) => !source.verified)).toBe(true);
+    expect(definition.reviewer.name).toBe("Dr. Mehrab Hossain Khan");
+    expect(definition.reviewer.signedOff).toBe(true);
+    expect(definition.sources.every((source) => source.verified)).toBe(true);
     expect(
       calculatorDefinitions.find(({ id }) => id === "adult-abg")?.status,
     ).toBe("disabled");
@@ -448,11 +475,12 @@ describe("adult ABG definition and UI", () => {
     for (const note of adultAbgMessages.safetyNotes) {
       expect(markup).toContain(note.replaceAll("'", "&#x27;"));
     }
+    expect(markup).not.toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
     expect(markup).not.toContain("Albert MS");
     expect(markup).not.toContain("Winter's formula:");
   });
 
-  it("shows sources and the pending reviewer record only on Information", () => {
+  it("shows the completed review record only on Information", () => {
     const definition = validateCalculatorDefinition(
       abgDefinition,
       "src/calculators/adult-abg.json",
@@ -461,31 +489,126 @@ describe("adult ABG definition and UI", () => {
       createElement(InformationScreen, { calculators: [definition] }),
     );
     expect(markup).toContain("Albert MS, Dell RB, Winters RW.");
-    expect(markup).toContain("Reviewer: Pending named reviewer");
-    expect(markup).toContain("Review status: pending");
-    expect(markup).toContain("laboratory&#x27;s own anion-gap reference range takes precedence");
-    expect(markup).toContain("does not indicate clinical validation");
+    expect(markup).toContain("Adult Arterial Blood Gas with Anion Gap");
+    expect(markup).toContain("Calculator version: 1.0.0");
+    expect(markup).toContain("Reviewer: Dr. Mehrab Hossain Khan");
+    expect(markup).toContain("Review date: 2026-12-20");
+    expect(markup).toContain("Review status: approved for enablement after this fix is merged");
+    expect(markup).toContain("reporting laboratory&#x27;s reference range takes precedence");
+    expect(markup).toContain("Winter&#x27;s expected PaCO2 = (1.5 x HCO3) + 8");
+    expect(markup).toContain("Albumin-corrected anion gap = anion gap + 2.5 x (4.0 - albumin in g/dL)");
+    expect(markup).toContain("Clinical inputs are temporary and not persisted.");
   });
 
-  it("does not persist clinical inputs or results", () => {
+  it("does not show the anion-gap sentence when sodium and chloride are absent", () => {
+    const markup = renderResult();
+    expect(markup).not.toContain("Anion gap:");
+    expect(markup).not.toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
+  });
+
+  it("shows the anion-gap result and safety sentence together", () => {
+    const markup = renderResult({
+      pH: "7.30",
+      hco3: "20",
+      sodium: "140",
+      chloride: "100",
+    });
+    expect(markup).toContain("Anion gap:");
+    expect(markup).toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
+  });
+
+  it("shows the not-interpreted note and safety sentence for a gap outside metabolic acidosis", () => {
+    const markup = renderResult({
+      sodium: "140",
+      chloride: "100",
+    });
+    expect(markup).toContain(adultAbgMessages.anionGapNotInterpreted);
+    expect(markup).toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
+  });
+
+  it("shows the uncorrected anion gap and safety sentence when albumin is missing", () => {
+    const markup = renderResult({
+      pH: "7.30",
+      hco3: "20",
+      sodium: "140",
+      chloride: "100",
+    });
+    expect(markup).toContain("Anion gap:");
+    expect(markup).toContain("20.0 mEq/L");
+    expect(markup).toContain(adultAbgMessages.uncorrectedAlbuminNote);
+    expect(markup).toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
+  });
+
+  it("shows corrected and uncorrected gaps plus the safety sentence when albumin is present", () => {
+    const markup = renderResult({
+      pH: "7.30",
+      hco3: "20",
+      sodium: "140",
+      chloride: "100",
+      albumin: "2.0",
+    });
+    expect(markup).toContain("Anion gap:");
+    expect(markup).toContain("20.0 mEq/L");
+    expect(markup).toContain("Albumin-corrected anion gap:");
+    expect(markup).toContain("25.0 mEq/L");
+    expect(markup).toContain(adultAbgMessages.correctedClassificationNote);
+    expect(markup).toContain(renderedText(adultAbgMessages.anionGapSafetyNote));
+  });
+
+  it("does not persist or send clinical inputs or results", () => {
     const storage = {
       values: new Map<string, string>(),
       getItem: (key: string) => storage.values.get(key) ?? null,
       setItem: (key: string, value: string) => storage.values.set(key, value),
     };
+    const indexedDB = { open: vi.fn(), deleteDatabase: vi.fn() };
+    const document = { cookie: "" };
+    const location = { href: "https://example.test/" };
+    const history = { pushState: vi.fn(), replaceState: vi.fn() };
+    const navigator = { sendBeacon: vi.fn() };
+    const fetch = vi.fn();
+    const analytics = vi.fn();
+    const consoleSpies = [
+      vi.spyOn(console, "log"),
+      vi.spyOn(console, "info"),
+      vi.spyOn(console, "warn"),
+      vi.spyOn(console, "error"),
+    ];
     vi.stubGlobal("localStorage", storage);
     vi.stubGlobal("sessionStorage", storage);
+    vi.stubGlobal("indexedDB", indexedDB);
+    vi.stubGlobal("document", document);
+    vi.stubGlobal("location", location);
+    vi.stubGlobal("history", history);
+    vi.stubGlobal("navigator", navigator);
+    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal("analytics", analytics);
     try {
-      const result = calculate({
+      const markup = renderResult({
         pH: "7.30",
         hco3: "20",
         sodium: "140",
         chloride: "100",
       });
-      expect(result.kind).toBe("valid");
+      expect(markup).toContain("Anion gap:");
       expect(storage.values.size).toBe(0);
+      expect(indexedDB.open).not.toHaveBeenCalled();
+      expect(indexedDB.deleteDatabase).not.toHaveBeenCalled();
+      expect(document.cookie).toBe("");
+      expect(location.href).toBe("https://example.test/");
+      expect(history.pushState).not.toHaveBeenCalled();
+      expect(history.replaceState).not.toHaveBeenCalled();
+      expect(navigator.sendBeacon).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
+      expect(analytics).not.toHaveBeenCalled();
+      for (const spy of consoleSpies) {
+        expect(spy).not.toHaveBeenCalled();
+      }
     } finally {
       vi.unstubAllGlobals();
+      for (const spy of consoleSpies) {
+        spy.mockRestore();
+      }
     }
   });
 });

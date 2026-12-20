@@ -20,7 +20,7 @@ describe("App", () => {
     expect(markup).toContain("Adult Glasgow Coma Scale");
     expect(markup).toContain("Adult arterial blood gas (ABG)");
     expect(markup).toContain(
-      "Unavailable: Disabled pending source verification and named reviewer sign-off.",
+      "Unavailable: Disabled pending a separate production enablement change.",
     );
     expect(markup).not.toContain("Ready for offline use");
   });

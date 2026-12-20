@@ -12,11 +12,41 @@
   {
     "id": "adult-abg-review",
     "calculatorId": "adult-abg",
-    "calculatorName": "Adult arterial blood gas (ABG)",
-    "calculatorVersion": "1.0",
-    "reviewerName": null,
+    "calculatorName": "Adult Arterial Blood Gas with Anion Gap",
+    "calculatorVersion": "1.0.0",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewDate": "2026-12-20",
-    "reviewStatus": "pending",
+    "reviewStatus": "approved for enablement after this fix is merged",
+    "clinicalScope": [
+      "Adult arterial blood gas only.",
+      "No pediatric, venous, or fetal blood gas support.",
+      "No PaO2, base excess, delta ratio, cause list, or treatment advice."
+    ],
+    "inputs": [
+      "pH",
+      "PaCO2 (mmHg)",
+      "HCO3 (mmol/L)",
+      "Optional sodium (mmol/L)",
+      "Optional chloride (mmol/L)",
+      "Optional albumin (g/dL)"
+    ],
+    "referenceRanges": [
+      "pH 7.35-7.45",
+      "PaCO2 35-45 mmHg",
+      "HCO3 22-26 mmol/L"
+    ],
+    "formulas": [
+      "Winter's expected PaCO2 = (1.5 x HCO3) + 8; expected range +/- 2 mmHg.",
+      "Anion gap = sodium - (chloride + bicarbonate).",
+      "Albumin-corrected anion gap = anion gap + 2.5 x (4.0 - albumin in g/dL)."
+    ],
+    "anionGapReferenceRange": "8-12 mEq/L when potassium is excluded.",
+    "safetyRequirements": [
+      "Clinical inputs are temporary and not persisted.",
+      "Anion gap is not interpreted outside metabolic acidosis.",
+      "Albumin correction states which value was used for classification.",
+      "The anion-gap safety sentence is displayed only when an anion-gap result is displayed."
+    ],
     "sources": [
       {
         "topic": "ABG reference ranges",
@@ -28,15 +58,15 @@
       },
       {
         "topic": "Anion gap",
-        "details": "Sodium - (chloride + bicarbonate); normal range 8-12 mEq/L when potassium is excluded."
+        "details": "Sodium - (chloride + bicarbonate); normal range 8-12 mEq/L when potassium is excluded. The reporting laboratory's reference range takes precedence."
       },
       {
         "topic": "Albumin correction",
         "details": "Corrected AG = AG + 2.5 x (4.0 - albumin in g/dL). Albumin input is accepted only in g/dL."
       }
     ],
-    "laboratoryRangeNote": "The laboratory's own anion-gap reference range takes precedence.",
-    "verificationStatus": "Pending independent source verification and named clinical reviewer sign-off. The review date is recorded as requested; this entry does not indicate clinical validation."
+    "laboratoryRangeNote": "The reporting laboratory's reference range takes precedence.",
+    "verificationStatus": "Reviewed by Dr. Mehrab Hossain Khan on 2026-12-20; approved for enablement after this fix is merged."
   },
   {
     "id": "edd-calculation-methods",
