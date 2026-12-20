@@ -94,14 +94,18 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                   .filter((source) => source.id === "adult-abg-review")
                   .map((source) => (
                     <div key={source.id}>
+                      <p>Review record: {source.calculatorName}</p>
                       <p>Calculator version: {source.calculatorVersion}</p>
                       <p>
                         Reviewer: {source.reviewerName ?? "Pending named reviewer"}
                       </p>
-                      <p>
-                        Review date: {source.reviewDate} (review pending; not a sign-off)
-                      </p>
+                      <p>Review date: {source.reviewDate}</p>
                       <p>Review status: {source.reviewStatus}</p>
+                      <p>Clinical scope: {source.clinicalScope?.join(" ")}</p>
+                      <p>Inputs: {source.inputs?.join("; ")}</p>
+                      <p>Reference ranges: {source.referenceRanges?.join("; ")}</p>
+                      <p>Formulas: {source.formulas?.join(" ")}</p>
+                      <p>Anion-gap reference range: {source.anionGapReferenceRange}</p>
                       <ul>
                         {source.sources?.map((reviewSource) => (
                           <li key={reviewSource.topic}>
@@ -109,6 +113,7 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                           </li>
                         ))}
                       </ul>
+                      <p>Safety requirements: {source.safetyRequirements?.join(" ")}</p>
                       <p>{source.laboratoryRangeNote}</p>
                       <p>{source.verificationStatus}</p>
                     </div>

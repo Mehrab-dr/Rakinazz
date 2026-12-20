@@ -86,13 +86,114 @@ function categoryLabel(
   }
 }
 
-function SafetyNotes() {
+type ValidAdultAbgCalculation = Extract<
+  AdultAbgCalculation,
+  { kind: "valid" }
+>;
+
+function SafetyNotes({ hasAnionGap = false }: { readonly hasAnionGap?: boolean }) {
   return (
     <ul className="safety-warnings" aria-label="Safety notes">
       {adultAbgMessages.safetyNotes.map((note) => (
         <li key={note}>{note}</li>
       ))}
+      {hasAnionGap && <li>{adultAbgMessages.anionGapSafetyNote}</li>}
     </ul>
+  );
+}
+
+export function AdultAbgResultPanel({
+  result,
+}: {
+  readonly result: ValidAdultAbgCalculation;
+}) {
+  return (
+    <section
+      className="adult-abg-results"
+      aria-labelledby="adult-abg-results-title"
+      aria-live="polite"
+    >
+      <h3 id="adult-abg-results-title">Results</h3>
+      <p>pH status: <output>{pHStatusLabel(result.pHStatus)}</output></p>
+      <p>
+        Primary disorder:{" "}
+        <output>{primaryDisorderLabel(result.primaryDisorder)}</output>
+      </p>
+
+      {result.winterAssessment && (
+        <div>
+          <p>
+            Winter&apos;s expected PaCO2:{" "}
+            <output>
+              {formatAdultAbgDecimal(result.winterAssessment.expected)} mmHg
+            </output>
+          </p>
+          <p>
+            Expected range:{" "}
+            <output>
+              {formatAdultAbgDecimal(result.winterAssessment.lower)}–
+              {formatAdultAbgDecimal(result.winterAssessment.upper)} mmHg
+            </output>
+          </p>
+          <p>
+            {result.winterAssessment.interpretation === "below-expected"
+              ? "Measured PaCO2 below the expected range: possible additional respiratory alkalosis."
+              : result.winterAssessment.interpretation === "above-expected"
+                ? "Measured PaCO2 above the expected range: possible additional respiratory acidosis."
+                : "Measured PaCO2 within the expected range: appropriate respiratory compensation."}
+          </p>
+        </div>
+      )}
+
+      {result.anionGap && (
+        <div>
+          <p>
+            Anion gap:{" "}
+            <output>{formatAdultAbgDecimal(result.anionGap.value)} mEq/L</output>
+          </p>
+          {result.primaryDisorder !== "metabolic-acidosis" ? (
+            <p>{adultAbgMessages.anionGapNotInterpreted}</p>
+          ) : null}
+          <p>{adultAbgMessages.anionGapLaboratoryNote}</p>
+          {result.anionGap.corrected === undefined && (
+            <p>{adultAbgMessages.uncorrectedAlbuminNote}</p>
+          )}
+        </div>
+      )}
+
+      {result.anionGap?.corrected !== undefined && (
+        <p>
+          Albumin-corrected anion gap:{" "}
+          <output>
+            {formatAdultAbgDecimal(result.anionGap.corrected)} mEq/L
+          </output>
+        </p>
+      )}
+
+      {result.anionGap?.classification && (
+        <p>
+          {result.anionGap.classification === "low"
+            ? categoryLabel(result.anionGap.classification)
+            : `${categoryLabel(result.anionGap.classification)} metabolic acidosis.`}
+          {result.anionGap.classificationUsesCorrectedValue && (
+            <> {adultAbgMessages.correctedClassificationNote}</>
+          )}
+        </p>
+      )}
+
+      {result.possibleMixedDisorder && (
+        <p className="input-warning" role="status">
+          {adultAbgMessages.mixedDisorderWarning}
+        </p>
+      )}
+      {result.primaryDisorder === "mixed-or-compensated" && (
+        <p className="input-warning" role="status">
+          {adultAbgMessages.compensatedDisorderWarning}
+        </p>
+      )}
+
+      <SafetyNotes hasAnionGap={result.anionGap !== undefined} />
+    </section>
   );
 }
 
@@ -173,94 +274,7 @@ export function AdultAbgCalculatorForm({
         </p>
       )}
 
-      {validResult && (
-        <section
-          className="adult-abg-results"
-          aria-labelledby="adult-abg-results-title"
-          aria-live="polite"
-        >
-          <h3 id="adult-abg-results-title">Results</h3>
-          <p>pH status: <output>{pHStatusLabel(validResult.pHStatus)}</output></p>
-          <p>
-            Primary disorder:{" "}
-            <output>{primaryDisorderLabel(validResult.primaryDisorder)}</output>
-          </p>
-
-          {validResult.winterAssessment && (
-            <div>
-              <p>
-                Winter&apos;s expected PaCO2:{" "}
-                <output>
-                  {formatAdultAbgDecimal(validResult.winterAssessment.expected)} mmHg
-                </output>
-              </p>
-              <p>
-                Expected range:{" "}
-                <output>
-                  {formatAdultAbgDecimal(validResult.winterAssessment.lower)}–
-                  {formatAdultAbgDecimal(validResult.winterAssessment.upper)} mmHg
-                </output>
-              </p>
-              <p>
-                {validResult.winterAssessment.interpretation === "below-expected"
-                  ? "Measured PaCO2 below the expected range: possible additional respiratory alkalosis."
-                  : validResult.winterAssessment.interpretation === "above-expected"
-                    ? "Measured PaCO2 above the expected range: possible additional respiratory acidosis."
-                    : "Measured PaCO2 within the expected range: appropriate respiratory compensation."}
-              </p>
-            </div>
-          )}
-
-          {validResult.anionGap && (
-            <div>
-              <p>
-                Anion gap:{" "}
-                <output>{formatAdultAbgDecimal(validResult.anionGap.value)} mEq/L</output>
-              </p>
-              {validResult.primaryDisorder !== "metabolic-acidosis" ? (
-                <p>{adultAbgMessages.anionGapNotInterpreted}</p>
-              ) : null}
-              <p>{adultAbgMessages.anionGapLaboratoryNote}</p>
-              {validResult.anionGap.corrected === undefined && (
-                <p>{adultAbgMessages.uncorrectedAlbuminNote}</p>
-              )}
-            </div>
-          )}
-
-          {validResult.anionGap?.corrected !== undefined && (
-            <p>
-              Albumin-corrected anion gap:{" "}
-              <output>
-                {formatAdultAbgDecimal(validResult.anionGap.corrected)} mEq/L
-              </output>
-            </p>
-          )}
-
-          {validResult.anionGap?.classification && (
-            <p>
-              {validResult.anionGap.classification === "low"
-                ? categoryLabel(validResult.anionGap.classification)
-                : `${categoryLabel(validResult.anionGap.classification)} metabolic acidosis.`}
-              {validResult.anionGap.classificationUsesCorrectedValue && (
-                <> {adultAbgMessages.correctedClassificationNote}</>
-              )}
-            </p>
-          )}
-
-          {validResult.possibleMixedDisorder && (
-            <p className="input-warning" role="status">
-              {adultAbgMessages.mixedDisorderWarning}
-            </p>
-          )}
-          {validResult.primaryDisorder === "mixed-or-compensated" && (
-            <p className="input-warning" role="status">
-              {adultAbgMessages.compensatedDisorderWarning}
-            </p>
-          )}
-
-          <SafetyNotes />
-        </section>
-      )}
+      {validResult && <AdultAbgResultPanel result={validResult} />}
 
       {!validResult && <SafetyNotes />}
     </>

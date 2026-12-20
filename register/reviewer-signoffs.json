@@ -45,6 +45,15 @@
     "statusReason": "Clinical review approved enablement on 2026-12-20."
   },
   {
+    "calculatorId": "adult-abg",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "Adult arterial blood gas inputs, reference ranges, Winter's formula, anion-gap calculation and classification, albumin correction, safety requirements, and screen text",
+    "status": "approved",
+    "statusReason": "Approved for enablement after the ABG review-record and conditional anion-gap safety fix is merged."
+  },
+  {
     "calculatorId": "winters-formula",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",
