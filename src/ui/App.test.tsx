@@ -18,7 +18,10 @@ describe("App", () => {
     expect(markup).toContain("CKD-EPI 2021 eGFRcr");
     expect(markup).toContain("Estimated date of delivery (EDD)");
     expect(markup).toContain("Adult Glasgow Coma Scale");
-    expect(markup).not.toContain("Unavailable");
+    expect(markup).toContain("Adult arterial blood gas (ABG)");
+    expect(markup).toContain(
+      "Unavailable: Disabled pending source verification and named reviewer sign-off.",
+    );
     expect(markup).not.toContain("Ready for offline use");
   });
 
@@ -42,6 +45,13 @@ describe("App", () => {
       calculatorDefinitions.find((calculator) => calculator.id === "adult-gcs")
         ?.status,
     ).toBe("enabled");
+  });
+
+  it("keeps the adult ABG calculator disabled pending clinical review", () => {
+    expect(
+      calculatorDefinitions.find((calculator) => calculator.id === "adult-abg")
+        ?.status,
+    ).toBe("disabled");
   });
 
   it("renders the EDD source on the Information screen", () => {

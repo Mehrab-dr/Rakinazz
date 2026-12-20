@@ -43,6 +43,7 @@ import {
   calculateAdultGcs,
   type AdultGcsResult,
 } from "../engine/adultGcs";
+import { AdultAbgCalculatorForm } from "./AdultAbgCalculatorForm";
 
 interface CalculatorScreenProps {
   readonly calculator: CalculatorDefinition;
@@ -143,6 +144,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
   const eAgMode = calculator.id === "estimated-average-glucose";
   const eddMode = calculator.id === "estimated-due-date";
   const gcsMode = calculator.id === "adult-gcs";
+  const abgMode = calculator.id === "adult-abg";
   const datingMethodInput = calculator.inputs.find(
     (input): input is ChoiceCalculatorInputDefinition =>
       input.id === "dating-method" && input.kind === "choice",
@@ -400,11 +402,13 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           Adult use only.
         </p>
       )}
-      <ul className="safety-warnings" aria-label="Safety warnings">
-        {calculator.safetyWarnings.map((warning) => (
-          <li key={warning}>{warning}</li>
-        ))}
-      </ul>
+      {!abgMode && (
+        <ul className="safety-warnings" aria-label="Safety warnings">
+          {calculator.safetyWarnings.map((warning) => (
+            <li key={warning}>{warning}</li>
+          ))}
+        </ul>
+      )}
 
       {eddMode && eddDatingMethod === "ivf-art" && (
         <p>
@@ -416,6 +420,9 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           The transfer date and embryo stage should be confirmed from the fertility record.
         </p>
       )}
+      {abgMode ? (
+        <AdultAbgCalculatorForm calculator={calculator} />
+      ) : (
       <form onSubmit={calculate} noValidate={eddMode}>
         {eddMode && (
           <fieldset className="calculator-input">
@@ -633,6 +640,7 @@ export function CalculatorScreen({ calculator, onBack }: CalculatorScreenProps) 
           </button>
         )}
       </form>
+      )}
       {calculationError && (
         <p className="input-error" role="alert">{calculationError}</p>
       )}

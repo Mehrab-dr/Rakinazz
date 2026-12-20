@@ -89,6 +89,30 @@ export function InformationScreen({ calculators }: InformationScreenProps) {
                       <p>Verification: {source.verificationStatus}</p>
                     </div>
                   ))}
+              {calculator.id === "adult-abg" &&
+                clinicalSources
+                  .filter((source) => source.id === "adult-abg-review")
+                  .map((source) => (
+                    <div key={source.id}>
+                      <p>Calculator version: {source.calculatorVersion}</p>
+                      <p>
+                        Reviewer: {source.reviewerName ?? "Pending named reviewer"}
+                      </p>
+                      <p>
+                        Review date: {source.reviewDate} (review pending; not a sign-off)
+                      </p>
+                      <p>Review status: {source.reviewStatus}</p>
+                      <ul>
+                        {source.sources?.map((reviewSource) => (
+                          <li key={reviewSource.topic}>
+                            {reviewSource.topic}: {reviewSource.details}
+                          </li>
+                        ))}
+                      </ul>
+                      <p>{source.laboratoryRangeNote}</p>
+                      <p>{source.verificationStatus}</p>
+                    </div>
+                  ))}
               {calculator.id === "estimated-due-date" &&
                 clinicalSources
                   .filter((source) =>

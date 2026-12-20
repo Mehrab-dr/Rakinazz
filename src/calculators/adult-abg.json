@@ -1,0 +1,86 @@
+{
+  "id": "adult-abg",
+  "name": "Adult arterial blood gas (ABG)",
+  "category": "Blood gas",
+  "inputs": [
+    {
+      "kind": "text",
+      "id": "ph",
+      "label": "pH",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "paco2",
+      "label": "PaCO2 (mmHg)",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "hco3",
+      "label": "HCO3 (mmol/L)",
+      "inputMode": "numeric",
+      "required": true
+    },
+    {
+      "kind": "text",
+      "id": "sodium",
+      "label": "Sodium (mmol/L)",
+      "inputMode": "numeric",
+      "required": false
+    },
+    {
+      "kind": "text",
+      "id": "chloride",
+      "label": "Chloride (mmol/L)",
+      "inputMode": "numeric",
+      "required": false
+    },
+    {
+      "kind": "text",
+      "id": "albumin",
+      "label": "Albumin (g/dL)",
+      "inputMode": "numeric",
+      "required": false
+    }
+  ],
+  "methodVersion": "1.0",
+  "safetyWarnings": [
+    "This tool supports interpretation of arterial blood gas values. It does not establish a diagnosis or guide treatment.",
+    "A normal pH does not exclude a mixed acid-base disorder.",
+    "Not validated for venous blood gases, pediatric patients, or fetal blood.",
+    "Anion gap interpretation depends on the laboratory's reference range and the patient's albumin. It does not identify the cause of a metabolic acidosis or guide treatment."
+  ],
+  "status": "disabled",
+  "sources": [
+    {
+      "title": "ABG reference ranges: pH 7.35-7.45, PaCO2 35-45 mmHg, HCO3 22-26 mmol/L.",
+      "url": "Clinical review record; source verification pending.",
+      "verified": false
+    },
+    {
+      "title": "Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med. 1967;66(2):312-322.",
+      "url": "Clinical review record; source verification pending.",
+      "verified": false
+    },
+    {
+      "title": "Anion gap: sodium - (chloride + bicarbonate); normal 8-12 mEq/L when potassium is excluded.",
+      "url": "Clinical review record; source verification pending.",
+      "verified": false
+    },
+    {
+      "title": "Albumin correction: corrected AG = AG + 2.5 x (4.0 - albumin in g/dL).",
+      "url": "Clinical review record; source verification pending.",
+      "verified": false
+    }
+  ],
+  "reviewer": {
+    "name": "Pending named reviewer",
+    "signedOff": false,
+    "signedOffAt": null
+  },
+  "testFiles": ["src/calculators/adult-abg.test.ts"],
+  "disabledReason": "Disabled pending source verification and named reviewer sign-off."
+}
