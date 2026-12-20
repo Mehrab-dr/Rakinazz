@@ -1,5 +1,14 @@
 [
   {
+    "calculatorId": "serum-osmolality",
+    "reviewerName": "Dr. Mehrab Hossain Khan",
+    "reviewerRole": "MBBS physician",
+    "signedOffAt": "2026-12-20",
+    "scopeReviewed": "Formula, units, usual reference range, optional osmolal gap, safety copy, validation, and no-storage behaviour",
+    "status": "approved",
+    "statusReason": "Approved on 2026-12-20 after review of formula, units, reference range, optional osmolal gap, safety copy, validation, and no-storage behaviour."
+  },
+  {
     "calculatorId": "estimated-due-date",
     "reviewerName": "Dr. Mehrab Hossain Khan",
     "reviewerRole": "MBBS physician",

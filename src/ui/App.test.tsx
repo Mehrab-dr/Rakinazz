@@ -36,6 +36,7 @@ describe("App", () => {
       "ckd-epi-2021-egfrcr",
       "estimated-average-glucose",
       "estimated-due-date",
+      "serum-osmolality",
     ]);
   });
 
@@ -53,13 +54,14 @@ describe("App", () => {
     ).toBe("enabled");
   });
 
-  it("keeps serum osmolality unavailable pending review", () => {
+  it("enables serum osmolality after named reviewer sign-off", () => {
     const definition = calculatorDefinitions.find(
       (calculator) => calculator.id === "serum-osmolality",
     );
-    expect(definition?.status).toBe("disabled");
-    expect(definition?.reviewer.name).toBe("Pending named reviewer");
-    expect(definition?.reviewer.signedOff).toBe(false);
+    expect(definition?.status).toBe("enabled");
+    expect(definition?.reviewer.name).toBe("Dr. Mehrab Hossain Khan");
+    expect(definition?.reviewer.signedOff).toBe(true);
+    expect(definition?.reviewer.signedOffAt).toBe("2026-12-20");
   });
 
   it("renders the EDD source on the Information screen", () => {
